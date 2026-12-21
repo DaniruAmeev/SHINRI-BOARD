@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модерация — ShinriBoards</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  /* Тема: сохранённый выбор применяется до отрисовки, чтобы не было вспышки. */
+  (function () {
+    try {
+      var t = localStorage.getItem('sb_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+  /* ShinriBoards: общий стиль для index.html и staff.html.
+     Цвета заданы переменными: светлая схема по умолчанию, тёмная включается по настройке системы. */
+  :root {
+    color-scheme: light dark;
+    --bg: #eef0f3;
+    --panel: #f9fafb;
+    --field: #ffffff;
+    --hover: #e3e6eb;
+    --line: #d5d9e0;
+    --line-strong: #aab1bd;
+    --ink: #14171c;
+    --ink-2: #3d4553;
+    --ink-3: #586172;
+    --accent: #2f7f74;
+    --accent-hover: #256b62;
+    --accent-tint: #d9ece8;
+    --on-accent: #ffffff;
+    --honor: #7d6320;
+    --honor-tint: #f1e8d3;
+    --on-honor: #ffffff;
+    --shame: #a14540;
+    --shame-tint: #f1dedd;
+    --on-shame: #ffffff;
+    --shadow: 0 14px 40px rgba(20, 24, 40, 0.16);
+    --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  
+    --grid: rgba(0, 0, 0, 0.04);
+    --honor-deco: #d9a21b;
+    --shame-deco: #c9534c;
+    --honor-board: #a97c0a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0f13;
+      --panel: #14171c;
+      --field: #0b0d10;
+      --hover: #1b2028;
+      --line: #242b35;
+      --line-strong: #38414e;
+      --ink: #dde2e8;
+      --ink-2: #aab3bf;
+      --ink-3: #8590a0;
+      --accent: #58b0a2;
+      --accent-hover: #74c6b8;
+      --accent-tint: #14292a;
+      --on-accent: #07201c;
+      --honor: #c9a24a;
+      --honor-tint: #261f10;
+      --on-honor: #1c1500;
+      --shame: #d0706c;
+      --shame-tint: #2a1618;
+      --on-shame: #2a0707;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    
+    --grid: rgba(255, 255, 255, 0.025);
+    --honor-deco: #c9a24a;
+    --shame-deco: #d0706c;
+    --honor-board: #c9a24a;
+  }
+  }
+
+  /* Ручной выбор темы (кнопка в шапке). Без выбора работает настройка системы. */
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d0f13;
+    --panel: #14171c;
+    --field: #0b0d10;
+    --hover: #1b2028;
+    --line: #242b35;
+    --line-strong: #38414e;
+    --ink: #dde2e8;
+    --ink-2: #aab3bf;
+    --ink-3: #8590a0;
+    --accent: #58b0a2;
+    --accent-hover: #74c6b8;
+    --accent-tint: #14292a;
+    --on-accent: #07201c;
+    --honor: #c9a24a;
+    --honor-tint: #261f10;
+    --on-honor: #1c1500;
+    --shame: #d0706c;
+    --shame-tint: #2a1618;
+    --on-shame: #2a0707;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  
+    --grid: rgba(255, 255, 255, 0.025);
+    --honor-deco: #c9a24a;
+    --shame-deco: #d0706c;
+    --honor-board: #c9a24a;
+  }
+  .masthead-side { display: flex; gap: 12px; align-items: flex-start; }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; margin-top: 4px; padding: 0;
+    background: transparent; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px;
+  }
+  .theme-toggle:hover { background: var(--hover); }
+  .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .theme-toggle .i-sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  /* ===== Шапка ===== */
+  .masthead { border-bottom: 1px solid var(--line); }
+  .masthead-inner { max-width: 1120px; margin: 0 auto; padding: 28px 24px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 32px; flex-wrap: wrap; }
+  .brand h1 { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+  .subtitle { color: var(--ink-3); margin-top: 8px; font-size: 0.9375rem; max-width: 54ch; }
+  .authbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; padding-top: 4px; }
+  .authbar .who { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; margin-right: 8px; }
+  .authbar .who-name { font-weight: 600; }
+  .authbar .who-name small { font-weight: 400; color: var(--ink-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .authbar .who-role { font-size: 0.8125rem; color: var(--ink-3); }
+  .authbar button { padding: 8px 14px; }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px 72px; }
+
+  /* ===== Вкладки ===== */
+  .tabs, .sub-tabs { display: flex; gap: 28px; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 var(--line); }
+  .tabs { margin-bottom: 28px; }
+  .sub-tabs { margin-bottom: 8px; }
+  .tab-btn { display: inline-block; background: none; border: 0; border-bottom: 2px solid transparent; padding: 14px 0 12px; color: var(--ink-2); font-weight: 500; white-space: nowrap; text-decoration: none; }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+  body[data-page="staff"] .tabs { box-shadow: none; margin-bottom: 20px; }
+  body[data-page="staff"] .tabs .tab-btn { padding: 14px 0 0; border-bottom: 0; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  body[data-page="staff"] .tabs .tab-btn:hover { color: var(--accent-hover); }
+  /* Боковое меню разделов панели */
+  .nav-trigger { position: relative; display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 8px 14px 8px 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font-weight: 600; cursor: pointer; }
+  .nav-trigger:hover { background: var(--hover); }
+  .nav-trigger .burger { width: 16px; height: 12px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 2px, linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 2px, linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 2px; background-repeat: no-repeat; }
+  .nav-trigger.has-unread::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--shame); }
+  .staff-nav-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 900; }
+  .staff-nav-overlay.open { opacity: 1; pointer-events: auto; }
+  .staff-nav { position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 86vw); display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); padding: 18px 12px calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-102%); transition: transform 0.2s ease; z-index: 901; overflow-y: auto; }
+  .staff-nav.open { transform: none; }
+  .staff-nav-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 8px 14px; font-weight: 700; color: var(--ink); }
+  .staff-nav-head button { background: none; border: 0; color: var(--ink-2); font-size: 1.5rem; line-height: 1; padding: 2px 8px; border-radius: 6px; cursor: pointer; }
+  .staff-nav-head button:hover { background: var(--hover); }
+  .staff-nav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 11px 12px; color: var(--ink); font-size: 1rem; cursor: pointer; }
+  .staff-nav-item::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-3); }
+  .staff-nav-item:hover, .staff-nav-item.active { background: var(--hover); }
+  .staff-nav-item.active { font-weight: 600; }
+  .staff-nav-item.active::before { background: var(--accent); border-color: var(--accent); }
+  .staff-nav-foot { margin-top: auto; padding: 14px 12px 0; color: var(--ink-3); font-size: 0.8125rem; }
+  @media (prefers-reduced-motion: reduce) { .staff-nav, .staff-nav-overlay { transition: none; } }
+
+  /* ===== Кнопки ===== */
+  .btn-primary, .btn-submit, .btn-review {
+    background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent);
+    border-radius: 6px; padding: 10px 18px; font-weight: 600;
+  }
+  .btn-primary:hover, .btn-submit:hover, .btn-review:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-secondary, .btn-cancel, .btn-back, .btn-view, .btn-edit, .btn-ban, .authbar button, .audit-tools button, .audit-more {
+    background: transparent; color: var(--ink); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 10px 18px; font-weight: 500;
+  }
+  .btn-secondary:hover, .btn-cancel:hover, .btn-back:hover, .btn-view:hover, .btn-edit:hover, .btn-ban:hover, .authbar button:hover, .audit-tools button:hover, .audit-more:hover { background: var(--hover); }
+  button:disabled { opacity: 0.55; cursor: default; }
+
+  .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+
+  /* ===== Доски ===== */
+  .boards { display: grid; grid-template-columns: 1fr 1fr; }
+  .board { min-width: 0; }
+  .board.honor { --board: var(--honor); padding-right: 48px; }
+  .board.shame { --board: var(--shame); padding-left: 48px; border-left: 1px solid var(--line); }
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--board); }
+  .board h2 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--board); }
+  .board-count { font-size: 0.875rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .entries { max-height: 70vh; overflow-y: auto; }
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .entry:hover .entry-name, .player-row:hover .player-name { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .entry:focus-visible, .player-row:focus-visible { outline-offset: -2px; }
+  .entry-name { grid-column: 1; grid-row: 1; font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .entry-date { grid-column: 2; grid-row: 1; font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; align-self: center; }
+  .entry-aka { grid-column: 1 / -1; grid-row: 3; color: var(--ink-3); font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .entry-reason { grid-column: 1 / -1; grid-row: 2; color: var(--ink-2); overflow-wrap: anywhere; }
+  .empty { color: var(--ink-3); padding: 20px 0; }
+  @media (max-width: 800px) {
+    .boards { grid-template-columns: 1fr; }
+    .board.honor { padding-right: 0; margin-bottom: 44px; }
+    .board.shame { padding-left: 0; border-left: 0; }
+    .entries { max-height: none; }
+  }
+
+  /* ===== Игроки ===== */
+  #view-players { --player-cols: minmax(0, 1fr) 200px; }
+  .players-toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .players-toolbar input { flex: 1 1 260px; max-width: 380px; }
+  .players-toolbar select { width: auto; min-width: 200px; }
+  .players-head, .player-row { display: grid; grid-template-columns: var(--player-cols); gap: 16px; align-items: center; padding: 12px 0; }
+  .players-head { font-size: 0.875rem; color: var(--ink-3); border-bottom: 1px solid var(--line-strong); padding-top: 6px; padding-bottom: 8px; }
+  .players-head .num.h { color: var(--honor); font-weight: 600; }
+  .players-head .num.s { color: var(--shame); font-weight: 600; }
+  .player-row { border-bottom: 1px solid var(--line); cursor: pointer; }
+  .player-name { font-weight: 600; font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .player-rating { display: flex; align-items: baseline; gap: 8px; font-size: 0.9375rem; }
+  .rating-num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .rating-none { color: var(--ink-3); font-size: 0.9375rem; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .player-row .num { font-weight: 600; }
+  .player-row .num.h { color: var(--honor); }
+  .player-row .num.s { color: var(--shame); }
+  .player-row .num.zero { color: var(--ink-3); font-weight: 400; }
+  .player-row .num::before { display: none; }
+  .stars { color: var(--accent); letter-spacing: 1px; white-space: nowrap; }
+  .stars .off { color: var(--line-strong); }
+  @media (max-width: 640px) {
+    .players-head { display: none; }
+    .player-row { grid-template-columns: auto auto 1fr; gap: 4px 16px; }
+    .player-name { grid-column: 1 / -1; }
+    .player-rating { grid-column: 1 / -1; }
+    .player-row .num { text-align: left; font-size: 0.875rem; }
+    .player-row .num::before { display: inline; content: attr(data-label) ' '; font-weight: 400; color: var(--ink-3); }
+    .player-row .num.zero::before { color: var(--ink-3); }
+  }
+
+  /* ===== Профиль игрока ===== */
+  .back-btn { background: none; border: 0; padding: 0; margin-bottom: 20px; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .back-btn:hover { color: var(--accent-hover); }
+  .profile-header { display: flex; gap: 20px 40px; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .profile-info { flex: 1 1 320px; min-width: 0; }
+  .profile-name { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; overflow-wrap: anywhere; }
+  .profile-rating { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .profile-rating .big-rating { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .profile-count { color: var(--ink-3); font-size: 0.9375rem; }
+  .profile-stats { display: flex; gap: 8px 24px; margin-top: 10px; font-size: 0.9375rem; flex-wrap: wrap; }
+  .profile-stats .h { color: var(--honor); font-weight: 600; }
+  .profile-stats .s { color: var(--shame); font-weight: 600; }
+  .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .profile-section { font-size: 1.125rem; font-weight: 700; margin: 36px 0 4px; letter-spacing: -0.01em; }
+  .record { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .record-kind { font-weight: 700; }
+  .record.honor .record-kind { color: var(--honor); }
+  .record.shame .record-kind { color: var(--shame); }
+  .record-text { overflow-wrap: anywhere; }
+  .record-date { font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .record { grid-template-columns: 1fr; }
+  }
+  .review { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .review-header { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 6px; }
+  .review-author { font-size: 0.875rem; color: var(--ink-3); }
+  .review-date { margin-left: 12px; font-variant-numeric: tabular-nums; }
+  .review-text { max-width: 68ch; line-height: 1.55; overflow-wrap: anywhere; }
+  .reactions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .react { background: transparent; border: 1px solid var(--line-strong); color: var(--ink-2); padding: 4px 12px; border-radius: 4px; font-size: 0.875rem; }
+  .react:hover { background: var(--hover); }
+  .react.on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .react span { margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  /* ===== Окна ===== */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(12, 15, 26, 0.55); z-index: 200; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 28px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; margin: auto; box-shadow: var(--shadow); animation: modal-in 0.14s ease-out; }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .modal h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 18px; }
+  .modal form { display: flex; flex-direction: column; gap: 12px; }
+  .modal label { font-size: 0.875rem; font-weight: 500; color: var(--ink-2); }
+  .modal-note { color: var(--ink-2); font-size: 0.9375rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
+  .modal-actions button { font-size: 0.9375rem; }
+
+  input[type="text"], input[type="password"], input:not([type]), textarea, select {
+    width: 100%; padding: 10px 12px; background: var(--field); color: var(--ink);
+    border: 1px solid var(--line-strong); border-radius: 6px;
+  }
+  input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+  ::placeholder { color: var(--ink-3); opacity: 1; }
+  textarea { resize: vertical; min-height: 88px; }
+  select option, select optgroup { background: var(--panel); color: var(--ink); }
+  .modal .rules-agree { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 400; color: var(--ink); }
+  .modal .rules-agree input { margin-top: 4px; }
+
+  .rules-box { background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 0.875rem; max-height: 190px; overflow-y: auto; line-height: 1.5; color: var(--ink); }
+  .rules-box ol { margin: 8px 0 8px 20px; }
+  .rules-box li { margin-bottom: 4px; }
+  .rules-box p { color: var(--ink-2); }
+
+  .star-picker { display: flex; gap: 4px; font-size: 2rem; line-height: 1; cursor: pointer; margin: 2px 0 4px; }
+  .star-picker span { color: var(--line-strong); }
+  .star-picker span.active { color: var(--accent); }
+
+  .auth-error { color: var(--shame); font-size: 0.875rem; min-height: 1.3em; }
+  .auth-or { color: var(--ink-3); font-size: 0.875rem; text-align: center; }
+  .btn-discord { width: 100%; background: #5865f2; color: #fff; border: 0; border-radius: 6px; padding: 10px; font-weight: 600; }
+  .btn-discord:hover { background: #4752c4; }
+  #authToggle { color: var(--accent); font-size: 0.9375rem; text-align: center; text-underline-offset: 3px; }
+  body[data-page="staff"] #authToggle { display: none; }
+
+  .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .settings-row .muted { color: var(--ink-3); font-size: 0.875rem; }
+  .settings-row .btn-discord { width: auto; padding: 8px 14px; }
+  .btn-unlink { background: transparent; color: var(--shame); border: 1px solid var(--shame); border-radius: 6px; padding: 8px 14px; font-weight: 500; }
+  .btn-unlink:hover { background: var(--shame-tint); }
+
+  /* Тикет апелляции */
+  .modal.ticket { max-width: 640px; }
+  .ticket-sub { color: var(--ink-2); font-size: 0.9375rem; margin-bottom: 14px; line-height: 1.6; }
+  .ticket-log { display: flex; flex-direction: column; gap: 8px; max-height: 45vh; overflow-y: auto; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  .tmsg { max-width: 88%; padding: 8px 12px; border-radius: 8px; align-self: flex-start; background: var(--field); border: 1px solid var(--line); }
+  .tmsg.senior_admin { align-self: flex-end; background: var(--accent-tint); border-color: var(--accent); }
+  .tmsg .who { display: flex; justify-content: space-between; gap: 16px; font-size: 0.8125rem; color: var(--ink-3); margin-bottom: 3px; }
+  .tmsg .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ticket-reply { display: flex; gap: 8px; margin-top: 12px; }
+  .ticket-reply textarea { flex: 1; min-width: 0; min-height: 64px; }
+  .ticket-reply button { padding: 0 18px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .ticket-closed { color: var(--ink-2); font-size: 0.9375rem; margin-top: 8px; }
+  .ticket-sub .badge { margin-right: 8px; }
+  .ticket-rules { margin-bottom: 12px; font-size: 0.9375rem; }
+  .ticket-rules summary { cursor: pointer; color: var(--ink-2); margin-bottom: 8px; }
+
+  /* ===== Панель модерации ===== */
+  #view-staff { max-width: 900px; }
+  .section-title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 14px; }
+  .section-aside { margin-left: 12px; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
+  .sub-h { font-size: 1.0625rem; font-weight: 700; margin: 32px 0 6px; }
+  .panel-note { color: var(--ink-3); font-size: 0.9375rem; margin: 16px 0 14px; max-width: 70ch; }
+  .empty-admin { color: var(--ink-3); padding: 16px 0; }
+
+  .request { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 12px; }
+  .request.clickable { cursor: pointer; }
+  .request.clickable:hover { border-color: var(--line-strong); }
+  .request-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .request-date { margin-left: auto; font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .request-name { font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .request-reason { color: var(--ink-2); margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .request-author { font-size: 0.875rem; color: var(--ink-3); margin-bottom: 12px; overflow-wrap: anywhere; }
+  .request-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .request-actions.spaced { margin-top: 10px; }
+  .request-actions button { padding: 8px 14px; font-size: 0.9375rem; }
+  .btn-approve { background: var(--honor); color: var(--on-honor); border: 1px solid var(--honor); border-radius: 6px; font-weight: 600; }
+  .btn-approve:hover { opacity: 0.88; }
+  .btn-reject { background: transparent; color: var(--shame); border: 1px solid var(--shame); border-radius: 6px; font-weight: 600; }
+  .btn-reject:hover { background: var(--shame-tint); }
+  .ban-note { color: var(--shame); font-size: 0.875rem; }
+
+  .badge { display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+  .badge.honor { background: var(--honor-tint); color: var(--honor); }
+  .badge.shame { background: var(--shame-tint); color: var(--shame); }
+  .badge.role-senior_admin { background: var(--accent-tint); color: var(--accent); }
+  .badge.role-admin { background: var(--hover); color: var(--ink); }
+  .badge.role-moderator { border: 1px solid var(--line-strong); color: var(--ink-2); padding: 1px 7px; }
+  .badge.role-user { color: var(--ink-3); padding-left: 0; padding-right: 0; font-weight: 500; }
+  .badge.role-qc { border: 1px solid var(--accent); color: var(--accent); padding: 1px 7px; }
+  .badge.role-tester { border: 1px dashed var(--line-strong); color: var(--ink-2); padding: 1px 7px; }
+  .chat-log { max-height: 55vh; min-height: 240px; }
+  .tmsg.mine { align-self: flex-end; background: var(--accent-tint); border-color: var(--accent); }
+  .chat-del { background: transparent; border: 0; color: var(--ink-3); cursor: pointer; padding: 0 4px; font-size: 1rem; line-height: 1; }
+  .chat-del:hover { color: var(--shame); }
+  /* Значки ролей: тестер и модератор (у администраторов значков нет) */
+  .role-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-left: 5px; vertical-align: -0.15em; background-position: center; background-repeat: no-repeat; background-size: contain; }
+  .role-icon-moderator { background-image: url(badge-moderator.png); }
+  .role-icon-legacy { background-image: url(badge-legacy.png); }
+  .role-icon-former_team { background-image: url(badge-former-team.png); }
+  .role-icon-qc { background-color: var(--ink); -webkit-mask: url(badge-qc.png) center / contain no-repeat; mask: url(badge-qc.png) center / contain no-repeat; }
+  .role-icon-tester { background-color: var(--ink); -webkit-mask: url(badge-tester.png) center / contain no-repeat; mask: url(badge-tester.png) center / contain no-repeat; }
+
+  .user-search { width: 100%; margin-bottom: 12px; }
+  .approved-item { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .approved-item .info { flex: 1 1 280px; min-width: 0; }
+  .approved-item .name { font-weight: 600; overflow-wrap: anywhere; }
+  .approved-item .reason { font-size: 0.875rem; color: var(--ink-3); overflow-wrap: anywhere; }
+  .approved-item .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .approved-item button { background: transparent; color: var(--shame); border: 1px solid var(--shame); border-radius: 6px; padding: 6px 12px; font-size: 0.875rem; font-weight: 500; }
+  .approved-item button:hover { background: var(--shame-tint); }
+  .approved-item button.btn-edit { color: var(--ink); border-color: var(--line-strong); }
+  .approved-item button.btn-edit:hover { background: var(--hover); }
+  .approved-item select { width: auto; padding: 6px 10px; font-size: 0.875rem; }
+  .uid { color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .you { margin-left: 6px; color: var(--ink-3); font-weight: 400; }
+
+  .audit-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .audit-tools select { width: auto; }
+  .audit-tools .user-search { flex: 1; min-width: 180px; margin-bottom: 0; width: auto; }
+  .audit-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .audit-time { color: var(--ink-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .audit-details { color: var(--ink-3); font-size: 0.875rem; margin-top: 2px; overflow-wrap: anywhere; }
+  .audit-target { color: var(--accent); font-weight: 600; }
+  .audit-more { margin-top: 14px; }
+  @media (max-width: 600px) { .audit-row { grid-template-columns: 1fr; gap: 2px; } }
+
+  .gate-card { max-width: 420px; margin: 40px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px; }
+  .gate-card h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; }
+  .gate-card p { color: var(--ink-2); margin-bottom: 18px; }
+  .gate-card p:last-child { margin-bottom: 0; }
+  .gate-card form { display: flex; flex-direction: column; gap: 12px; }
+  .gate-card .btn-submit { width: 100%; }
+  .code-input { text-align: center; }
+
+  .notice { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--shame); color: var(--on-shame); padding: 12px 18px; border-radius: 8px; z-index: 500; max-width: 90%; font-size: 0.9375rem; cursor: pointer; box-shadow: var(--shadow); }
+
+  /* ===== Окно результата действия ===== */
+  .result-overlay { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(12, 15, 26, 0.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .result-overlay.active { display: flex; animation: result-fade 0.18s ease-out; }
+  .result-overlay.active.closing { animation: result-out 0.16s ease-in forwards; pointer-events: none; }
+  .result-card { --rc: var(--honor); --rc-tint: var(--honor-tint); position: relative; overflow: hidden; width: 100%; max-width: 380px; text-align: center; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 34px 28px 26px; box-shadow: var(--shadow); animation: result-pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  .result-card[data-type="pending"], .result-card[data-type="info"] { --rc: var(--accent); --rc-tint: var(--accent-tint); }
+  .result-card[data-type="removed"], .result-card[data-type="rejected"], .result-card[data-type="error"] { --rc: var(--shame); --rc-tint: var(--shame-tint); }
+  .result-icon { position: relative; width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%; background: var(--rc-tint); color: var(--rc); display: grid; place-items: center; }
+  .result-icon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--rc); opacity: 0; animation: result-ring 0.9s 0.25s ease-out; }
+  .result-icon svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .result-icon .draw { stroke-dasharray: 1 2; stroke-dashoffset: 0; animation: result-draw 0.45s 0.15s ease-out both; }
+  .result-icon .draw.late { animation-delay: 0.42s; animation-duration: 0.35s; }
+  .result-icon .dot { fill: currentColor; stroke: none; animation: result-fade 0.2s 0.45s ease-out both; }
+  .result-card h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .result-text { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .result-text:empty, .result-detail:empty { display: none; }
+  .result-detail { display: inline-block; max-width: 100%; margin-top: 14px; padding: 6px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+  .result-btn { width: 100%; margin-top: 22px; }
+  .result-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; display: none; }
+  .result-timer span { display: block; height: 100%; background: var(--rc); opacity: 0.75; transform-origin: left; }
+  .result-card.timed .result-timer { display: block; }
+  .result-card.timed .result-timer span { animation: result-timer var(--rt, 4s) linear forwards; }
+  .result-card.paused .result-timer span { animation-play-state: paused; }
+  @keyframes result-fade { from { opacity: 0; } }
+  @keyframes result-out { to { opacity: 0; } }
+  @keyframes result-pop { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
+  @keyframes result-draw { from { stroke-dashoffset: 1; } }
+  @keyframes result-ring { 0% { opacity: 0.55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+  @keyframes result-timer { to { transform: scaleX(0); } }
+  @media (max-width: 480px) { .result-card { padding: 28px 20px 22px; } }
+  /* Окно подтверждения (вместо браузерного confirm) */
+  #confirmOverlay { z-index: 410; }
+  .confirm-actions { display: flex; gap: 10px; margin-top: 22px; }
+  .confirm-actions button { flex: 1; min-width: 0; }
+  .confirm-ok.danger { background: var(--shame); border-color: var(--shame); color: var(--on-shame); }
+  .confirm-ok.danger:hover { background: var(--shame); border-color: var(--shame); filter: brightness(0.92); }
+
+  @media (max-width: 600px) {
+    .masthead-inner { padding: 20px 16px 16px; }
+    .container { padding: 0 16px 56px; }
+    .authbar { justify-content: flex-start; }
+    .masthead-side { flex-wrap: wrap; }
+    .authbar .who { align-items: flex-start; }
+    .modal { padding: 22px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+/* Блёстки при клике правой кнопкой (чисто декоративный эффект) */
+.sparkle{position:fixed;z-index:99999;pointer-events:none;width:var(--sz,6px);height:var(--sz,6px);
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  transform:translate(-50%,-50%) scale(0);opacity:0;animation:sparkle-fly .75s ease-out forwards}
+@keyframes sparkle-fly{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:1}
+  25%{transform:translate(calc(-50% + var(--dx)*.35),calc(-50% + var(--dy)*.35)) scale(1.4) rotate(60deg);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 14px)) scale(.2) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sparkle{display:none}}
+  .vcheck { display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; margin-left: 4px; border-radius: 50%; background: #1d9bf0; color: #fff; font-size: 0.7em; font-weight: 700; line-height: 1; vertical-align: middle; }
+
+/* ===== Тёмный игровой стиль: HUD, двухцветная идея «почёт / позор» ===== */
+:root { --display: 'Oswald', 'Arial Narrow', Impact, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace; --r: 3px; }
+body { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; }
+.masthead { position: relative; }
+.masthead::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; opacity: 0.7; background: linear-gradient(90deg, var(--honor) 0 50%, var(--shame) 50% 100%); }
+.brand h1 { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+.brand h1 span { font-weight: 400; color: var(--ink-2); }
+.brand h1::before { content: ""; display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.35em; vertical-align: -0.03em; background: linear-gradient(135deg, var(--honor) 50%, var(--shame) 50%); clip-path: polygon(0 0, 100% 0, 100% 68%, 68% 100%, 0 100%); }
+.subtitle { font-size: 0.875rem; }
+.board h2 { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.board-count { font-family: var(--mono); font-size: 0.8125rem; }
+.entry { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--board); border-radius: var(--r); padding: 10px 14px; margin-top: 8px; gap: 2px 12px; transition: background 0.12s, border-color 0.12s; }
+.entry:hover { background: var(--hover); border-color: var(--line-strong); border-left-color: var(--board); }
+.entry:hover .entry-name, .player-row:hover .player-name { text-decoration: none; }
+.entry-name { font-family: var(--display); font-weight: 600; font-size: 1.125rem; letter-spacing: 0.02em; }
+.entry-date, .entry-author { font-family: var(--mono); font-size: 0.75rem; }
+.entry-reason { font-size: 0.9375rem; line-height: 1.4; }
+.tab-btn { font-family: var(--display); font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.9375rem; }
+.tab-btn.active { font-weight: 600; color: var(--accent); }
+.btn-primary, .btn-submit, .btn-review, .btn-secondary, .btn-cancel, .btn-back, .btn-view, .btn-edit, .btn-ban, .authbar button { border-radius: var(--r); }
+.btn-primary, .btn-submit, .btn-review { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+.btn-primary:hover, .btn-submit:hover, .btn-review:hover { box-shadow: 0 0 0 1px var(--accent); }
+input[type="text"], input[type="password"], input:not([type]), textarea, select { border-radius: var(--r); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.modal { border-radius: var(--r); border-top: 2px solid var(--accent); }
+.modal h3 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+.request { border-radius: var(--r); border-left: 3px solid var(--accent); }
+.badge { border-radius: 2px; }
+
+/* Декоративные оттенки (логотип, полоска, заголовок доски почёта): светлее и «золотее», чем цвет мелкого текста */
+.board.honor { --board: var(--honor-board); }
+.masthead::before { background: linear-gradient(90deg, var(--honor-deco) 0 50%, var(--shame-deco) 50% 100%); }
+.brand h1::before { background: linear-gradient(135deg, var(--honor-deco) 50%, var(--shame-deco) 50%); }
+  .code-reveal { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .code-reveal code { font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 1.05rem; letter-spacing: 0.08em; background: var(--field); border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 10px; user-select: all; }
+  .code-reveal > div { flex-basis: 100%; }
+  .approved-item .btn-reveal { color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body data-page="staff">
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <h1>Shinri<span>Boards</span></h1>
+      <p class="subtitle">Раздел модерации. Только для состава сайта.</p>
+    </div>
+    <div class="masthead-side">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Сменить тему" title="Сменить тему">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <div class="authbar" id="authBar"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="tabs" aria-label="Разделы сайта">
+    <a class="tab-btn" href="index.html">На сайт</a>
+  </nav>
+
+  <div id="staffGate"></div>
+
+  <div id="view-boards" class="hidden">
+    <div class="actions-row">
+      <button class="btn-primary" onclick="openSuggestModal()">Предложить запись</button>
+      <button class="btn-secondary" id="myTicketsBtn" onclick="openSupport()">Поддержка</button>
+    </div>
+    <div class="boards">
+      <section class="board honor">
+        <div class="board-head"><h2>Доска почёта</h2><span class="board-count" id="honorCount"></span></div>
+        <div class="entries" id="honorList"></div>
+      </section>
+      <section class="board shame">
+        <div class="board-head"><h2>Доска позора</h2><span class="board-count" id="shameCount"></span></div>
+        <div class="entries" id="shameList"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="view-players" class="hidden">
+    <div class="players-toolbar">
+      <input type="text" id="playerSearch" placeholder="Поиск по имени" aria-label="Поиск по имени" oninput="renderPlayers()">
+      <select id="playerSort" aria-label="Сортировка" onchange="renderPlayers()">
+        <option value="rating">По рейтингу</option>
+        <option value="reviews">По числу отзывов</option>
+        <option value="name">По имени (А-Я)</option>
+      </select>
+    </div>
+    <div class="players-head" aria-hidden="true"><div>Игрок</div><div>Рейтинг</div></div>
+    <div class="players-list" id="playersGrid"></div>
+  </div>
+
+  <div id="view-staff" class="hidden"></div>
+
+  <div id="view-profile" class="hidden">
+    <button class="back-btn" onclick="switchView('players')">К списку игроков</button>
+    <div id="profileContent"></div>
+  </div>
+</main>
+
+<!-- Модалка: заявка на доску -->
+<div class="modal-overlay" id="suggestModal">
+  <div class="modal">
+    <h3>Предложить запись на доску</h3>
+    <form id="suggestForm">
+      <div class="rules-box">
+        <b>Правила подачи на доску</b>
+        <ol>
+          <li><b>Пишите по делу.</b> Укажите конкретный поступок или ситуацию: за что именно почёт или позор.</li>
+          <li><b>Без лишних оскорблений.</b> Критика по делу допустима, брань и унижение человека нет.</li>
+          <li><b>Родных и близких не трогать.</b> Любые оскорбления семьи, родителей и детей запрещены.</li>
+          <li><b>Без травли и угроз.</b> Никаких призывов к насилию, травле и угроз в адрес человека.</li>
+          <li><b>Личные данные под запретом.</b> Адреса, телефоны, документы и чужие личные аккаунты публиковать нельзя.</li>
+          <li><b>Только правда.</b> Не выдумывайте и не искажайте факты.</li>
+          <li><b>Без дискриминации.</b> Национальность, религия, здоровье, внешность и ориентация не могут быть поводом для записи.</li>
+          <li><b>Без спама.</b> Не дублируйте заявки и не размещайте рекламу.</li>
+        </ol>
+        <p>Модераторы вправе отклонить любую заявку. За нарушения автору могут запретить подавать тейки и отзывы; снять запрет может только администратор.</p>
+      </div>
+      <label>Куда добавить?</label>
+      <select id="suggestType" required>
+        <option value="honor">Доска почёта</option>
+        <option value="shame">Доска позора</option>
+      </select>
+      <label>Имя игрока</label>
+      <input type="text" id="suggestName" placeholder="Ник игрока" maxlength="40" required>
+      <label>Причина</label>
+      <textarea id="suggestReason" placeholder="За что почёт/позор" maxlength="150" required></textarea>
+      <label>Как подать?</label>
+      <select id="suggestAnon">
+        <option value="anon">Анонимно</option>
+        <option value="open">Не анонимно (указать свой ник и UID)</option>
+      </select>
+      <p class="muted" id="suggestAnonHint" style="font-size:0.8125rem;margin:4px 0"></p>
+      <div id="suggestOpenRow" class="hidden">
+        <div class="muted" id="suggestVerifInfo" style="font-size:0.8125rem;margin:4px 0"></div>
+        <button type="button" class="btn-cancel hidden" id="suggestVerifBtn" onclick="closeModal('suggestModal'); openSettings()">Пройти верификацию</button>
+      </div>
+      <label for="suggestProof" style="display:block;margin:10px 0 4px;font-weight:600;font-size:0.875rem">Доказательство</label>
+      <input type="text" id="suggestProof" placeholder="Ссылка на скриншот или видео (необязательно)" maxlength="300">
+      <label class="rules-agree"><input type="checkbox" id="suggestAgree" required> Я прочитал(а) правила и согласен(на) с ними</label>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('suggestModal')">Отмена</button>
+        <button type="submit" class="btn-submit">На модерацию</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка: вход / регистрация -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <h3 id="authTitle">Вход</h3>
+    <form id="authForm">
+      <div id="authCreds">
+        <label>Логин</label>
+        <input type="text" id="authUser" maxlength="20" autocomplete="username" required>
+        <label>Пароль</label>
+        <input type="password" id="authPass" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('authModal')">Отмена</button>
+        <button type="submit" class="btn-submit" id="authSubmit">Войти</button>
+      </div>
+      <div class="auth-or" id="authOr">или</div>
+      <button type="button" class="btn-discord" id="discordBtn">Войти через Discord</button>
+      <p class="muted" id="authHint" style="font-size:0.8125rem;margin-top:10px"></p>
+      <a href="#" id="authToggle"></a>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка: «Настроим ваш аккаунт» (после первой регистрации через Discord) -->
+<div class="modal-overlay" id="nameModal">
+  <div class="modal">
+    <h3>Настроим ваш аккаунт</h3>
+    <p class="muted" style="font-size:0.8125rem;margin-bottom:8px">Выберите логин и пароль. Логин увидят все: не используйте настоящее имя. Потом его сможет изменить только администрация. Забудете пароль: войдите через Discord и задайте новый в настройках.</p>
+    <form id="nameForm">
+      <label>Логин</label>
+      <input type="text" id="nameInput" maxlength="20" autocomplete="off" required>
+      <label>Пароль (от 10 символов)</label>
+      <input type="password" id="namePass" autocomplete="new-password" required>
+      <label>Повторите пароль</label>
+      <input type="password" id="namePass2" autocomplete="new-password" required>
+      <div class="auth-error" id="nameError"></div>
+      <div class="modal-actions"><button type="submit" class="btn-submit" id="nameSubmit">Сохранить</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка: переименование аккаунта -->
+<div class="modal-overlay" id="renameModal">
+  <div class="modal">
+    <h3 id="renameTitle">Переименовать</h3>
+    <form id="renameForm">
+      <label>Новое имя (логин)</label>
+      <input type="text" id="renameUser" maxlength="20" required>
+      <div class="auth-error" id="renameError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('renameModal')">Отмена</button>
+        <button type="submit" class="btn-submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка: настройки аккаунта -->
+<div class="modal-overlay" id="myTakesModal">
+  <div class="modal">
+    <h3>Уведомления</h3>
+    <div id="myTakesBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeNotifications()">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>Настройки аккаунта</h3>
+    <div id="settingsBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('settingsModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка: обжалование записи -->
+<div class="modal-overlay" id="appealModal">
+  <div class="modal">
+    <h3>Обжаловать запись</h3>
+    <form id="appealForm">
+      <p class="modal-note">Считаете, что человек оказался на доске незаслуженно? Выберите запись и объясните, почему. Апелляцию рассмотрит старший администратор сайта.</p>
+      <div class="rules-box" id="appealRulesBox"></div>
+      <label>Запись на доске</label>
+      <select id="appealEntry" required></select>
+      <label>Почему это несправедливо?</label>
+      <textarea id="appealText" placeholder="Опишите, что не так: факты, обстоятельства..." maxlength="500" required></textarea>
+      <label class="rules-agree"><input type="checkbox" id="appealAgree" required> Я прочитал(а) правила апелляций и согласен(на) с ними</label>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('appealModal')">Отмена</button>
+        <button type="submit" class="btn-submit">Открыть тикет</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модалка: мои тикеты (апелляции) -->
+<div class="modal-overlay" id="myTicketsModal">
+  <div class="modal">
+    <h3>Мои тикеты</h3>
+    <div id="myTicketsBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('myTicketsModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка: тикет апелляции (переписка пользователя и старшего администратора) -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal ticket">
+    <h3 id="ticketTitle">Тикет</h3>
+    <div class="ticket-sub" id="ticketSub"></div>
+    <details class="ticket-rules"><summary>Правила апелляций</summary><div class="rules-box" id="ticketRulesBox"></div></details>
+    <div class="ticket-log" id="ticketLog"></div>
+    <div id="ticketFoot"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeModal('ticketModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Поддержка: выбор типа обращения и список моих обращений -->
+<div class="modal-overlay" id="supportModal">
+  <div class="modal">
+    <h3>Поддержка</h3>
+    <p class="modal-note">Выберите, с чем вам нужна помощь. Ответ придёт в уведомления и в самом обращении.</p>
+    <div id="supportCats"></div>
+    <h4 style="margin:18px 0 8px">Мои обращения</h4>
+    <div id="supportMine"></div>
+    <div class="modal-actions"><button type="button" class="btn-cancel" onclick="closeModal('supportModal')">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Поддержка: новое обращение -->
+<div class="modal-overlay" id="supportNewModal">
+  <div class="modal">
+    <h3 id="supportNewTitle">Новое обращение</h3>
+    <form id="supportForm">
+      <p class="modal-note" id="supportNewNote"></p>
+      <label for="supportSubject">Тема</label>
+      <input type="text" id="supportSubject" maxlength="100" minlength="3" required placeholder="Коротко о сути">
+      <label for="supportBody">Описание</label>
+      <textarea id="supportBody" maxlength="2000" required placeholder="Опишите подробно. Не указывайте пароли, коды доступа и чужие личные данные."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('supportNewModal'); openSupport()">Назад</button>
+        <button type="submit" class="btn-submit">Отправить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Поддержка: обращение и переписка -->
+<div class="modal-overlay" id="supportTicketModal">
+  <div class="modal ticket">
+    <h3 id="supportTicketTitle">Обращение</h3>
+    <div class="ticket-sub" id="supportTicketSub"></div>
+    <div class="ticket-log" id="supportTicketLog"></div>
+    <div id="supportTicketFoot"></div>
+    <div class="modal-actions"><button type="button" class="btn-cancel" onclick="closeModal('supportTicketModal')">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Модалка: отзыв -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <h3>Отзыв о <span id="reviewTargetName"></span></h3>
+    <form id="reviewForm">
+      <label>Оценка</label>
+      <div class="star-picker" id="starPicker">
+        <span data-star="1">★</span><span data-star="2">★</span><span data-star="3">★</span>
+        <span data-star="4">★</span><span data-star="5">★</span>
+      </div>
+      <label>Текст отзыва</label>
+      <textarea id="reviewText" placeholder="Поделитесь впечатлением..." maxlength="300" required></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('reviewModal')">Отмена</button>
+        <button type="submit" class="btn-submit">На модерацию</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card" role="alertdialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultText"></div>
+</div>
+
+<div class="result-overlay" id="confirmOverlay">
+  <div class="result-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText"></div>
+</div>
+
+<script>
+  /* Переключатель темы: светлая / тёмная, выбор запоминается. */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function isDark() {
+      var t = root.getAttribute('data-theme');
+      return t ? t === 'dark' : true;
+    }
+    function syncMeta() {
+      var color = isDark() ? '#0d0f13' : '#eef0f3';
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', color); });
+      btn.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('sb_theme', next); } catch (e) {}
+      syncMeta();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener('change', syncMeta);
+    syncMeta();
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.104.0/dist/umd/supabase.js"></script>
+<script>
+  // Безопасная обёртка над localStorage: если браузер его блокирует (песочница, приватный режим),
+  // данные живут в памяти страницы, а сайт не падает.
+  const store = (() => {
+    const mem = {};
+    let ok = true;
+    try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { ok = false; }
+    return {
+      ok,
+      get: k => ok ? localStorage.getItem(k) : (k in mem ? mem[k] : null),
+      set: (k, v) => { if (ok) localStorage.setItem(k, v); else mem[k] = v; },
+      del: k => { if (ok) localStorage.removeItem(k); else delete mem[k]; }
+    };
+  })();
+
+  const DB = {
+    honor: [], shame: [], pending: [],
+    reviews: [], pendingReviews: [],
+    log: [], users: [], bans: [], appeals: [], msgs: [], support: [], supportMsgs: [], editReqs: [], results: []
+  };
+
+  // ===== БАЗА ДАННЫХ (Supabase) =====
+  // URL проекта и публичный ключ можно показывать открыто: права проверяет сервер (RLS).
+  // Секретный ключ (secret / service_role) сюда вставлять нельзя!
+  const SUPABASE_URL = 'https://irbmjuzqghdefkcowohg.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_I404Z_E7BVaZdWLMWfTLvw_fqrjQS7M';
+  let sb = null, authUserId = null, lastSig = '';
+
+  function showNotice(msg) {
+    let n = document.getElementById('notice');
+    if (!n) {
+      n = document.createElement('div');
+      n.id = 'notice';
+      n.className = 'notice';
+      n.setAttribute('role', 'alert');
+      n.onclick = () => n.remove();
+      document.body.appendChild(n);
+    }
+    n.textContent = msg;
+  }
+
+  // ===== ОКНО РЕЗУЛЬТАТА ДЕЙСТВИЯ =====
+  // showResult({ type, title, text, detail, button, duration })
+  //   type: 'success' (по умолчанию) | 'pending' | 'removed' | 'rejected' | 'error' | 'info'
+  //   duration: через сколько мс окно закроется само (0 — только вручную; у ошибок по умолчанию 0)
+  const RESULT_TYPES = {
+    success:  { button: 'Отлично', icon: '<path class="draw" pathLength="1" d="M13 27l9 9 17-19"/>' },
+    pending:  { button: 'Понятно', icon: '<circle class="draw" pathLength="1" cx="26" cy="26" r="17"/><path class="draw late" pathLength="1" d="M26 17v10l7 5"/>' },
+    removed:  { button: 'Готово', icon: '<path class="draw" pathLength="1" d="M14 17h24"/><path class="draw" pathLength="1" d="M21 17v-4h10v4"/><path class="draw late" pathLength="1" d="M17 17l2 22h14l2-22"/><path class="draw late" pathLength="1" d="M23 24v9M29 24v9"/>' },
+    rejected: { button: 'Понятно', icon: '<path class="draw" pathLength="1" d="M17 17l18 18"/><path class="draw late" pathLength="1" d="M35 17L17 35"/>' },
+    error:    { button: 'Закрыть', icon: '<path class="draw" pathLength="1" d="M26 13v17"/><circle class="dot" cx="26" cy="38" r="2.4"/>' },
+    info:     { button: 'Понятно', icon: '<path class="draw" pathLength="1" d="M26 24v13"/><circle class="dot" cx="26" cy="16" r="2.4"/>' }
+  };
+  let resultTimer = 0, resultHide = 0, resultLeft = 0, resultSince = 0, resultFocus = null;
+
+  function showResult(o) {
+    const ov = document.getElementById('resultOverlay'), card = ov.firstElementChild;
+    const type = RESULT_TYPES[o.type] ? o.type : 'success', T = RESULT_TYPES[type];
+    const ms = o.duration !== undefined ? o.duration : (type === 'error' ? 0 : 4200);
+    clearTimeout(resultTimer); clearTimeout(resultHide);
+    if (!ov.classList.contains('active')) resultFocus = document.activeElement;
+    ov.classList.remove('closing');
+    card.dataset.type = type;
+    card.classList.remove('paused');
+    card.classList.toggle('timed', ms > 0);
+    card.style.setProperty('--rt', ms + 'ms');
+    card.innerHTML = `<div class="result-icon" aria-hidden="true"><svg viewBox="0 0 52 52">${T.icon}</svg></div>
+      <h3 id="resultTitle">${escapeHtml(o.title || '')}</h3>
+      <p class="result-text" id="resultText">${escapeHtml(o.text || '')}</p>
+      ${o.detail ? `<div class="result-detail">${escapeHtml(String(o.detail))}</div>` : ''}
+      <button type="button" class="btn-primary result-btn">${escapeHtml(o.button || T.button)}</button>
+      <div class="result-timer" aria-hidden="true"><span></span></div>`;
+    ov.classList.add('active');
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';   // перезапуск анимации появления
+    card.querySelector('.result-btn').focus({ preventScroll: true });
+    resultLeft = ms; resultSince = Date.now();
+    if (ms > 0) resultTimer = setTimeout(closeResult, ms);
+  }
+  function closeResult() {
+    const ov = document.getElementById('resultOverlay');
+    if (!ov.classList.contains('active') || ov.classList.contains('closing')) return;
+    clearTimeout(resultTimer); resultTimer = 0;
+    ov.classList.add('closing');
+    resultHide = setTimeout(() => {
+      ov.classList.remove('active', 'closing');
+      const f = resultFocus; resultFocus = null;
+      if (f && document.contains(f) && f.focus) f.focus({ preventScroll: true });
+    }, 160);
+  }
+  (() => {
+    const ov = document.getElementById('resultOverlay'), card = ov.firstElementChild;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.result-btn')) closeResult(); });
+    // Пока курсор над окном, таймер автозакрытия стоит
+    card.addEventListener('mouseenter', () => {
+      if (!card.classList.contains('timed') || !resultTimer) return;
+      clearTimeout(resultTimer); resultTimer = 0;
+      resultLeft -= Date.now() - resultSince;
+      card.classList.add('paused');
+    });
+    card.addEventListener('mouseleave', () => {
+      if (!card.classList.contains('paused')) return;
+      card.classList.remove('paused');
+      resultSince = Date.now();
+      resultTimer = setTimeout(closeResult, Math.max(resultLeft, 1200));
+    });
+    document.addEventListener('keydown', e => {
+      if (!ov.classList.contains('active') || ov.classList.contains('closing')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeResult(); }
+      else if (e.key === 'Tab') { e.preventDefault(); card.querySelector('.result-btn').focus(); }
+    });
+  })();
+
+  // ===== ОКНО ПОДТВЕРЖДЕНИЯ (вместо браузерного confirm) =====
+  // if (!await askConfirm({ title, text, detail, ok, cancel, danger })) return;
+  //   danger (по умолчанию true): красное предупреждение, фокус на «Отмена»; false: синий вопрос, фокус на «ОК»
+  const CONFIRM_ICONS = {
+    danger: '<path class="draw" pathLength="1" d="M26 11l16 28H10z"/><path class="draw late" pathLength="1" d="M26 22v8"/><circle class="dot" cx="26" cy="34.5" r="2.2"/>',
+    question: '<path class="draw" pathLength="1" d="M19 20a7 7 0 1 1 10.5 6c-2.2 1.3-3.5 2.5-3.5 5"/><circle class="dot" cx="26" cy="38" r="2.4"/>'
+  };
+  let confirmDone = null, confirmHide = 0, confirmFocus = null;
+
+  function askConfirm(o) {
+    return new Promise(resolve => {
+      const ov = document.getElementById('confirmOverlay'), card = ov.firstElementChild;
+      if (confirmDone) { const prev = confirmDone; confirmDone = null; prev(false); }   // второе окно вытесняет первое
+      clearTimeout(confirmHide);
+      if (!ov.classList.contains('active')) confirmFocus = document.activeElement;
+      const danger = o.danger !== false;
+      ov.classList.remove('closing');
+      card.dataset.type = danger ? 'removed' : 'pending';
+      card.innerHTML = `<div class="result-icon" aria-hidden="true"><svg viewBox="0 0 52 52">${CONFIRM_ICONS[danger ? 'danger' : 'question']}</svg></div>
+        <h3 id="confirmTitle">${escapeHtml(o.title || 'Подтвердите действие')}</h3>
+        <p class="result-text" id="confirmText">${escapeHtml(o.text || '')}</p>
+        ${o.detail ? `<div class="result-detail">${escapeHtml(String(o.detail))}</div>` : ''}
+        ${o.reason ? '<textarea class="confirm-reason" maxlength="300" placeholder="Причина (обязательно)" style="width:100%;margin:10px 0 4px"></textarea>' : ''}
+        <div class="confirm-actions">
+          <button type="button" class="btn-cancel confirm-cancel">${escapeHtml(o.cancel || 'Отмена')}</button>
+          <button type="button" class="btn-primary confirm-ok ${danger ? 'danger' : ''}">${escapeHtml(o.ok || 'Подтвердить')}</button>
+        </div>`;
+      ov.classList.add('active');
+      card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';      const reasonEl = card.querySelector('.confirm-reason'), okBtn = card.querySelector('.confirm-ok');
+      if (reasonEl) { okBtn.disabled = true; reasonEl.addEventListener('input', () => { okBtn.disabled = reasonEl.value.trim().length < 3; }); }
+      (reasonEl || card.querySelector(danger ? '.confirm-cancel' : '.confirm-ok')).focus({ preventScroll: true });
+      confirmDone = resolve;
+    });
+  }
+  function settleConfirm(value) {
+    if (!confirmDone) return;
+    const ov = document.getElementById('confirmOverlay'), done = confirmDone;
+    confirmDone = null;
+    ov.classList.add('closing');
+    confirmHide = setTimeout(() => {
+      ov.classList.remove('active', 'closing');
+      const f = confirmFocus; confirmFocus = null;
+      if (f && document.contains(f) && f.focus) f.focus({ preventScroll: true });
+    }, 160);
+    done(value);
+  }
+  (() => {
+    const ov = document.getElementById('confirmOverlay'), card = ov.firstElementChild;
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('.confirm-cancel')) settleConfirm(false);
+      else if (e.target.closest('.confirm-ok')) { const rz = card.querySelector('.confirm-reason'); settleConfirm(rz ? rz.value.trim() : true); }
+    });
+    document.addEventListener('keydown', e => {
+      if (!confirmDone) return;
+      if (e.key === 'Escape') { e.preventDefault(); settleConfirm(false); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        const b = [...card.querySelectorAll('button')], i = b.indexOf(document.activeElement);
+        b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+      }
+    });
+  })();
+
+  async function loadSession() {
+    const { data } = await sb.auth.getSession();
+    authUserId = data.session ? data.session.user.id : null;
+  }
+
+  // Загружает всё с сервера и приводит к тем же структурам, с которыми работает интерфейс
+  async function syncDB(force) {
+    if (!sb) return;
+    // API отдаёт не больше 1000 строк за запрос, поэтому таблицы читаются страницами:
+    // иначе при росте сайта часть профилей, записей и реакций молча пропала бы.
+    const all = async (table, ...order) => {
+      let rows = [], from = 0;
+      for (;;) {
+        let q = sb.from(table).select('*');
+        order.forEach(c => { q = q.order(c, { ascending: true }); });
+        const { data, error } = await q.range(from, from + 999);
+        if (error) return { data: null, error };
+        rows = rows.concat(data);
+        if (data.length < 1000) return { data: rows, error: null };
+        from += 1000;
+      }
+    };
+    const [p, e, r, x, bn, ap, am, er, sr, vr, vi, sp] = await Promise.all([
+      all('profiles', 'uid'),
+      all('entries', 'id'),
+      all('reviews', 'id'),
+      all('reactions', 'review_id', 'user_id'),
+      all('takes_bans', 'user_id'),
+      all('appeals', 'id'),
+      all('appeal_messages', 'id'),
+      all('entry_edit_requests', 'id'),
+      all('submission_results', 'id'),
+      all('verification_requests', 'id'),
+      all('verified_identities', 'user_id'),
+      all('support_tickets', 'id')
+    ]);
+    const err = p.error || e.error || r.error || x.error;
+    if (err) {
+      const hint = /relation|schema cache|does not exist/i.test(err.message) ? ' Похоже, SQL-скрипт ещё не выполнен.' : '';
+      showNotice('Не удалось загрузить данные: ' + err.message + hint);
+      return;
+    }
+    let nt = { data: [], error: null };
+    if (authUserId) nt = await sb.from('notifications').select('id,kind,title,body,created_at,read_at,has_secret').order('created_at', { ascending: false }).limit(100);
+    const sig = JSON.stringify([p.data, e.data, r.data, x.data, bn.data, ap.data, am.data, er.data, sr.data, nt.data, authUserId]);
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+    const ts = v => (v ? Date.parse(v) : 0);
+    const reacts = {};
+    x.data.forEach(a => { (reacts[a.review_id] = reacts[a.review_id] || {})[a.user_id] = a.kind; });
+    const entry = i => ({ id: i.id, authorId: i.author_id, type: i.kind, name: i.name, reason: i.reason, aliases: i.aliases || [], technical: !!i.is_technical, proof: i.proof || '', anonymous: i.anonymous !== false, gameNick: i.author_game_nick || '', gameUid: i.author_game_uid || '', author: i.author_name || '',
+      date: ts(i.status === 'approved' ? (i.approved_at || i.created_at) : i.created_at) });
+    const review = i => ({ id: i.id, authorId: i.author_id, playerName: i.player_name, rating: i.rating, text: i.body, author: i.author_name || '',
+      date: ts(i.approved_at || i.created_at), reactions: reacts[i.id] || {} });
+    DB.users = p.data.map(u => ({ id: u.id, uid: u.uid, username: u.username, role: u.role, badges: u.badges || [], verified: !!u.verified, chosen: u.username_chosen !== false, created: u.uid <= 1 ? 0 : ts(u.created_at) }));
+    DB.bans = (bn.error ? [] : bn.data).map(b => ({ userId: b.user_id, by: b.banned_by_name || '', date: ts(b.created_at) }));
+    DB.appeals = (ap.error ? [] : ap.data).map(a => ({ id: a.id, entryId: a.entry_id, label: a.entry_label || '', text: a.body, author: a.author_name || '',
+      authorId: a.author_id, status: a.status, date: ts(a.created_at), resolvedBy: a.resolved_by_name || '' }));
+    DB.support = (sp.error ? [] : sp.data).map(t => ({ id: t.id, authorId: t.author_id, author: t.author_name || '', category: t.category, subject: t.subject, text: t.body, status: t.status, escalated: !!t.escalated, date: ts(t.created_at), closedBy: t.closed_by_name || '', closedAt: t.closed_at ? ts(t.closed_at) : 0, reviewedBy: t.reviewed_by_name || '' }));
+    DB.verifReqs = (vr.error ? [] : vr.data).map(q => ({ id: q.id, userId: q.user_id, user: q.user_name || '', nick: q.game_nick, uid: q.game_uid, proof: q.proof, status: q.status, date: ts(q.created_at) }));
+    DB.verifIds = (vi.error ? [] : vi.data).map(q => ({ userId: q.user_id, nick: q.game_nick, uid: q.game_uid, by: q.verified_by_name || '', date: ts(q.verified_at) }));
+    DB.pending = e.data.filter(i => i.status === 'pending').map(entry);
+    DB.honor = e.data.filter(i => i.status === 'approved' && i.kind === 'honor').map(entry);
+    DB.shame = e.data.filter(i => i.status === 'approved' && i.kind === 'shame').map(entry);
+    DB.pendingReviews = r.data.filter(i => i.status === 'pending').map(review);
+    DB.reviews = r.data.filter(i => i.status === 'approved').map(review);
+    DB.msgs = (am.error ? [] : am.data).map(mapMsg);
+    DB.results = (sr.error ? [] : sr.data).map(q => ({ id: q.id, authorId: q.author_id, kind: q.kind, title: q.title, details: q.details || '',
+      outcome: q.outcome, reason: q.reason || '', seen: q.seen, date: ts(q.created_at) }));
+    DB.notifs = (nt.error ? [] : (nt.data || [])).map(q => ({ id: q.id, kind: q.kind, title: q.title, body: q.body || '', read: !!q.read_at, hasSecret: !!q.has_secret, date: ts(q.created_at) }));
+    DB.editReqs = (er.error ? [] : er.data).map(q => ({ id: q.id, entryId: q.entry_id, oldName: q.old_name, oldReason: q.old_reason,
+      newName: q.new_name, newReason: q.new_reason, label: q.entry_label || '', newKind: q.new_kind || '', author: q.author_name || '', status: q.status, date: ts(q.created_at) }));
+    DB.loaded = true;
+    refreshAll();
+    const myOpen = DB.appeals.filter(a => a.authorId === authUserId && a.status === 'new').length
+      + DB.support.filter(t => t.authorId === authUserId && t.status === 'answered').length;
+    const myBtn = document.getElementById('myTicketsBtn');
+    if (myBtn) myBtn.textContent = 'Поддержка' + (myOpen ? ' (' + myOpen + ')' : '');
+    if (ticketOpen()) renderTicket();
+    if (supportOpenNow()) renderSupportTicket();
+    if (auditOpen()) loadAudit();
+    if (currentProfileName && !document.getElementById('view-profile').classList.contains('hidden')) {
+      const y = window.scrollY;
+      openPlayerProfile(currentProfileName);
+      window.scrollTo(0, y);
+    }
+  }
+
+  // Выполняет запрос к серверу, обновляет данные и показывает окно результата:
+  // ошибку, если она была, иначе окно done (если передано; параметры как у showResult)
+  async function run(promise, done) {
+    const { error } = await promise;
+    if (error) showResult({ type: 'error', title: 'Не удалось выполнить действие', text: error.message });
+    await syncDB(true);
+    if (!error && done) showResult(done);
+    return !error;
+  }
+
+  async function startBackend() {
+    if (!window.supabase) { showNotice('Не удалось загрузить библиотеку базы данных (Supabase). Проверьте интернет и обновите страницу.'); return; }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+      authUserId = session ? session.user.id : null;
+      setTimeout(() => syncDB(true).then(afterAuthChange), 0);
+    });
+    await loadSession();
+    await syncDB(true);
+    const qs = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+    if (qs.get('error_description')) showNotice('Ошибка входа: ' + qs.get('error_description'));
+    if (store.get('reopenSettings')) { store.del('reopenSettings'); if (currentUser()) openSettings(); }
+    setInterval(() => syncDB(false), 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDB(false); });
+  }
+
+  function escapeHtml(t) {
+    const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
+  }
+  function formatDate(ts) {
+    return new Date(ts).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function uid() { return Date.now() + Math.random().toString(36).slice(2); }
+
+  // ===== ИГРОКИ =====
+  function getAllPlayers() {
+    const map = new Map();
+    function ensure(name) {
+      const key = (name || '').trim();
+      if (!key) return null;
+      if (!map.has(key)) map.set(key, { name: key, honor: 0, shame: 0, reviews: [], avgRating: 0 });
+      return map.get(key);
+    }
+    DB.honor.filter(e => !e.technical).forEach(e => { const p = ensure(e.name); if (p) p.honor++; });
+    DB.shame.filter(e => !e.technical).forEach(e => { const p = ensure(e.name); if (p) p.shame++; });
+    DB.reviews.forEach(r => { const p = ensure(r.playerName); if (p) p.reviews.push(r); });
+    map.forEach(p => {
+      if (p.reviews.length) p.avgRating = p.reviews.reduce((s, r) => s + r.rating, 0) / p.reviews.length;
+    });
+    return [...map.values()];
+  }
+  function getPlayerByName(name) {
+    return getAllPlayers().find(p => p.name.toLowerCase() === name.toLowerCase());
+  }
+  function renderStars(rating, max = 5) {
+    let out = '';
+    for (let i = 1; i <= max; i++) out += i <= Math.round(rating) ? '★' : '<span class="off">★</span>';
+    return `<span class="stars" role="img" aria-label="${rating ? 'Оценка ' + Math.round(rating) + ' из ' + max : 'Нет оценок'}">${out}</span>`;
+  }
+
+  // ===== АККАУНТЫ И РОЛИ =====
+  const ROLES = { user: 'Пользователь', tester: 'Тестер', moderator: 'Модератор', admin: 'Администратор', senior_admin: 'Старший администратор', qc: 'Контроль качества' };
+  // qc (встроенный аккаунт QualityControl) имеет ранг 0: права модератора ему не даёт ничего, кроме явных проверок isQC()
+  const RANK = { user: 0, tester: 0, moderator: 1, admin: 2, senior_admin: 3, qc: 0 };
+
+
+  function currentUser() { return DB.users.find(u => u.id === authUserId) || null; }
+  function hasRole(min) { const u = currentUser(); return !!u && RANK[u.role] >= RANK[min]; }
+  function isQC() { const u = currentUser(); return !!u && u.role === 'qc'; }
+  const inPanel = () => hasRole('moderator') || isQC();
+
+  function validName(name) {
+    if (!/^[A-Za-zА-Яа-яЁё0-9_.-]{3,20}$/.test(name)) return 'Логин: 3–20 символов (буквы, цифры, _ . -)';
+    if (/[A-Za-z]/.test(name) && /[А-Яа-яЁё]/.test(name)) return 'Логин: нельзя смешивать русские и английские буквы';
+    return '';
+  }
+  async function loginUser(username, password) {
+    const r = await sb.rpc('email_for_username', { p_name: username });
+    if (r.error) return 'Ошибка связи с сервером: ' + r.error.message;
+    if (!r.data) return 'Неверный логин или пароль';
+    const { error } = await sb.auth.signInWithPassword({ email: r.data, password });
+    return error ? 'Неверный логин или пароль' : null;
+  }
+  async function logout() {
+    auditQuery = ''; auditFilter = 'all'; auditRows = [];
+    if (sb) await sb.auth.signOut();
+  }
+
+  function renderAuth() {
+    const u = currentUser();
+    document.getElementById('authBar').innerHTML = u
+      ? `<span class="who"><span class="who-name">${escapeHtml(u.username)}${userIcons(u)} <small>#${u.uid}</small></span><span class="who-role">${ROLES[u.role]}</span></span><button onclick="openNotifications()">Уведомления${unreadNotifs() ? ' (' + unreadNotifs() + ')' : ''}</button><button onclick="openSettings()">Настройки</button><button onclick="logout()">Выйти</button>`
+      : `<button onclick="openAuth('login')">${STAFF_PAGE ? 'Вход по логину' : 'Войти'}</button>${STAFF_PAGE ? '' : '<button onclick="openAuth(\'register\')">Регистрация</button>'}`;
+    if (u && u.chosen === false) askSetup();
+  }
+  // ===== ОТДЕЛЬНАЯ СТРАНИЦА МОДЕРАЦИИ =====
+  // Панели модерации работают только в staff.html (у его <body> стоит data-page="staff").
+  // Права на данные проверяет сервер (RLS); эта страница лишь не показывает вход посторонним.
+  const STAFF_PAGE = document.body.dataset.page === 'staff';
+  function renderStaffGate() {
+    const g = document.getElementById('staffGate');
+    if (!g) return;
+    const u = currentUser();
+    const card = (title, text, btn) => `<div class="gate-card"><h2>${title}</h2><p>${text}</p>${btn}</div>`;
+    const shown = !document.getElementById('view-staff').classList.contains('hidden');
+    if (!sb || (authUserId && !u)) g.innerHTML = card('Модерация', 'Загрузка…', '');
+    else if (!u) {
+      if (!g.querySelector('#staffCode')) g.innerHTML = card('Вход для модерации', 'Введите логин и личный код доступа. Код приходит в уведомлении (кнопка «Уведомления» после входа на сайт), его выдаёт старший администратор.', STAFF_CODE_FORM);
+    }
+    else if (!inPanel()) g.innerHTML = card('Нет доступа', `Аккаунт ${escapeHtml(u.username)} не входит в состав сайта.`, `<button class="btn-submit" onclick="logout()">Выйти</button>`);
+    else { g.innerHTML = ''; if (!shown) switchView('staff'); }
+    g.classList.toggle('hidden', !g.innerHTML);
+    if (g.innerHTML && shown) switchView('none');
+  }
+  function afterAuthChange() { renderAuth(); renderStaffGate(); }
+  function refreshAll() {
+    renderAuth(); renderBoards(); renderPlayers();
+    if (STAFF_PAGE) { renderStaff(); renderStaffGate(); }
+  }
+
+  // ===== НАСТРОЙКИ АККАУНТА: привязка Discord =====
+  const redirectHere = () => location.href.split('#')[0].split('?')[0];
+
+  async function getIdentities() {
+    const { data, error } = await sb.auth.getUserIdentities();
+    return error ? null : (data.identities || []);
+  }
+
+  const PROVIDERS = [{ id: 'discord', name: 'Discord' }];
+  async function openSettings(msg) {
+    const me = currentUser();
+    if (!me) return openAuth('login');
+    openModal('settingsModal');
+    const body = document.getElementById('settingsBody');
+    body.innerHTML = '<div class="empty-admin">Загрузка…</div>';
+    const ids = sb ? await getIdentities() : null;
+    const em = sb ? await sb.rpc('my_account_email') : null;
+    const vf = sb ? await sb.rpc('my_verification') : null;
+    const lg = sb ? await sb.rpc('my_login') : null;
+    const dn = sb ? await sb.rpc('my_display_name') : null;
+    const hasSocial = !!ids && PROVIDERS.some(p => ids.some(i => i.provider === p.id));
+    const rows = ids === null ? '<div class="auth-error">Не удалось получить данные аккаунта.</div>' : PROVIDERS.map(p => {
+      const idn = ids.find(i => i.provider === p.id);
+      const d = idn && idn.identity_data ? idn.identity_data : {};
+      const dname = (d.custom_claims && d.custom_claims.global_name) || d.full_name || d.name || '';
+      const action = idn
+        ? (ids.length > 1 ? `<button class="btn-unlink" onclick="unlinkProvider('${p.id}')">Отвязать</button>` : '<span class="muted">единственный способ входа</span>')
+        : `<button class="btn-${p.id}" onclick="linkProvider('${p.id}')">Привязать ${p.name}</button>`;
+      return `<div class="settings-row">
+        <div><b>${p.name}</b><div class="muted">${idn ? 'Привязан' + (dname ? ': ' + escapeHtml(dname) : '') : 'Не привязан. После привязки можно входить одной кнопкой.'}</div></div>
+        ${action}
+      </div>`;
+    }).join('');
+    const dnName = dn && !dn.error ? dn.data : null;
+    const dnBlock = (me.role !== 'user' && !me.verified) ? `<h4 class="sub-h">Отображаемое имя</h4>
+      <p class="muted" style="font-size:0.8125rem;margin-bottom:8px">Технические аккаунты не проходят верификацию. Чтобы скрыть логин, задайте отображаемое имя: публично будет показываться оно, а логин для входа останется прежним и виден только вам.</p>
+      ${lg && lg.data ? `<div class="settings-row"><span class="muted">Логин для входа</span><b>${escapeHtml(lg.data)}</b></div>` : ''}
+      <div class="settings-row"><input type="text" id="dnInput" maxlength="30" autocomplete="off" placeholder="Например: Moderator Team" value="${escapeAttr(dnName || '')}"><button class="btn-submit" onclick="saveDisplayName()">${dnName ? 'Изменить' : 'Добавить отображаемое имя'}</button>${dnName ? '<button class="btn-unlink" onclick="clearDisplayName()">Сбросить</button>' : ''}</div>` : '';
+    const verifBlock = verifHtml(vf && !vf.error ? vf.data : null);
+    const discordLinked = !!ids && ids.some(i => i.provider === 'discord');
+    const emInfo = em && em.data ? em.data : null;
+    const emRow = discordLinked ? `<div class="settings-row">
+        <div><b>E-mail</b><div class="muted">${emInfo ? escapeHtml(emInfo.email) + ' (из Discord, ' + new Date(emInfo.synced_at).toLocaleDateString('ru-RU') + ')' : 'Ещё не синхронизирован'}</div>
+        <div class="muted" style="font-size:0.75rem">Данные берутся из последнего входа через Discord. Чтобы подтянуть новую почту, войдите через Discord заново и нажмите кнопку.</div></div>
+        <button class="btn-discord" onclick="syncDiscordEmail()">Синхронизировать с данными Discord</button>
+      </div>` : '';
+    const warn = ids && !hasSocial ? '<div class="auth-error" style="margin-bottom:8px">Discord не привязан: если забудете пароль, мы не сможем вернуть аккаунт. Привяжите Discord.</div>' : '';
+    body.innerHTML = `
+      <div class="settings-row"><span class="muted">${(me.verified || (dn && dn.data)) ? 'Публичное имя' : 'Логин'}</span><b>${escapeHtml(me.username)}${userIcons(me)}</b></div>
+      ${me.verified && lg && lg.data ? `<div class="settings-row"><span class="muted">Логин для входа</span><b>${escapeHtml(lg.data)}</b></div><p class="muted" style="font-size:0.75rem;margin-bottom:6px">Логин виден только вам: публично вместо него показываются ваш ник и UID. Никому его не сообщайте.</p>` : ''}
+      <div class="settings-row"><span class="muted">UID</span><b>#${me.uid}</b></div>
+      <div class="settings-row"><span class="muted">Роль</span><span class="badge role-${me.role}">${ROLES[me.role]}</span></div>
+      <h4 class="sub-h">Способы входа</h4><p class="muted" style="font-size:0.8125rem;margin-bottom:8px">Discord нужен, чтобы вернуть аккаунт, если забудете пароль.</p>
+      ${warn}${rows}${emRow}
+      ${dnBlock}
+      ${verifBlock}
+      <h4 class="sub-h">Пароль</h4><p class="muted" style="font-size:0.8125rem;margin-bottom:8px">Забыли пароль? Войдите через Discord, откройте эти настройки и задайте новый.</p>
+      <div class="settings-row"><input type="password" id="newPass" autocomplete="new-password" placeholder="Новый пароль, от 10 символов"><button class="btn-submit" onclick="changePassword()">Сменить</button></div>
+      <div class="auth-error" id="settingsError">${msg ? escapeHtml(msg) : ''}</div>`;
+  }
+
+  async function changePassword() {
+    const el = document.getElementById('settingsError'), inp = document.getElementById('newPass');
+    el.className = 'auth-error';
+    if (inp.value.length < 10) { el.textContent = 'Пароль — минимум 10 символов'; return; }
+    const u = await sb.auth.updateUser({ password: inp.value });
+    if (u.error) { el.textContent = SAME_PASS.test((u.error.code || '') + ' ' + u.error.message) ? 'Новый пароль совпадает со старым' : 'Не удалось сменить пароль: ' + u.error.message; return; }
+    const r = await sb.rpc('prepare_password_login');
+    if (r.error) { el.textContent = 'Пароль сохранён, но вход по логину не включён: ' + r.error.message; return; }
+    inp.value = '';
+    el.className = 'muted';
+    el.textContent = 'Пароль сохранён. Теперь можно входить по логину и паролю.';
+  }
+
+  // ===== Верификация аккаунта (синяя галочка) =====
+  let myVerif = null;
+  function verifHtml(v) {
+    myVerif = v || null;
+    let inner;
+    if (v && v.verified) {
+      inner = `<div class="settings-row"><div><b>Аккаунт подтверждён ${VCHECK}</b><div class="muted">Ник: ${escapeHtml(v.nick)} · UID ${escapeHtml(v.uid)}. Публично вместо логина показываются ник и UID, а открытые тейки подписываются этими данными. Логин для входа остаётся прежним и виден только вам.</div></div></div>`;
+    } else if (v && v.pending) {
+      inner = `<div class="settings-row"><div><b>Заявка на проверке</b><div class="muted">Ник: ${escapeHtml(v.pending.nick)} · UID ${escapeHtml(v.pending.uid)}. Модератор проверит её.</div></div></div>`;
+    } else {
+      inner = `<p class="muted" style="font-size:0.8125rem;margin-bottom:8px">Подтверждённый аккаунт получает синюю галочку и может подавать тейки не анонимно. Укажите игровой ник и UID и приложите ссылку на любое доказательство, что ник ваш: скриншот на фотохостинге (например, Imgur, ImgBB, Lightshot). На скриншоте напишите сегодняшнюю дату и слово ShinriBoards. Не пишите свой логин для входа: ссылку на скриншот могут открыть посторонние. После подтверждения вместо логина публично будут показываться ваш ник и UID.</p>
+        ${v && v.rejected ? `<div class="auth-error" style="margin-bottom:8px">Прошлая заявка отклонена: ${escapeHtml(v.rejected.reason || 'без указания причины')}</div>` : ''}
+        <label>Игровой ник</label>
+        <input type="text" id="vfNick" maxlength="30" autocomplete="off">
+        <label>Игровой UID</label>
+        <input type="text" id="vfUid" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="Только цифры">
+        <label>Ссылка на доказательство</label>
+        <input type="text" id="vfProof" maxlength="300" autocomplete="off" placeholder="https://… (скриншот на фотохостинге)">
+        <div class="settings-row"><span class="muted"></span><button class="btn-submit" onclick="submitVerification()">Отправить на проверку</button></div>`;
+    }
+    return `<h4 class="sub-h">Верификация</h4>${inner}`;
+  }
+  async function submitVerification() {
+    const el = document.getElementById('settingsError');
+    const nick = document.getElementById('vfNick').value.trim().replace(/\s+/g, ' ');
+    const uid = document.getElementById('vfUid').value.trim();
+    const proof = document.getElementById('vfProof').value.trim();
+    el.className = 'auth-error';
+    if (nick.length < 2 || nick.length > 30) { el.textContent = 'Игровой ник: 2–30 символов'; return; }
+    if (!/^\d{4,15}$/.test(uid)) { el.textContent = 'Игровой UID: только цифры, от 4 до 15'; return; }
+    if (!/^https?:\/\/\S+$/i.test(proof)) { el.textContent = 'Вставьте ссылку на доказательство (начинается с https://)'; return; }
+    const r = await sb.rpc('submit_verification', { p_nick: nick, p_uid: uid, p_proof: proof });
+    await openSettings(r.error ? r.error.message : '');
+    const e2 = document.getElementById('settingsError');
+    if (!r.error && e2) { e2.className = 'muted'; e2.textContent = 'Заявка отправлена на проверку.'; }
+  }
+
+  // Вкладка модерации: заявки на верификацию и список подтверждённых
+  function verifyHtml() {
+    const me = currentUser();
+    const pend = (DB.verifReqs || []).filter(r => r.status === 'pending').sort((a, b) => a.date - b.date);
+    const reqs = pend.map(q => {
+      const dup = (DB.verifIds || []).some(v => v.uid === q.uid && v.userId !== q.userId);
+      const own = me && q.userId === me.id;
+      return `<div class="request">
+        <div class="request-header"><span class="badge honor">Верификация</span><span class="request-date">${formatDate(q.date)}</span></div>
+        <div class="request-name">${escapeHtml(q.nick)} · UID ${escapeHtml(q.uid)}</div>
+        <div class="request-reason">${proofHtml(q.proof)}</div>
+        <div class="request-author">Аккаунт: ${escapeHtml(q.user)}</div>
+        ${dup ? '<div class="auth-error">Этот UID уже подтверждён другим аккаунтом</div>' : ''}
+        <div class="request-actions">
+          ${own ? '<span class="muted">Свою заявку проверяет другой модератор</span>'
+                : `<button class="btn-approve" onclick="approveVerif('${q.id}')">Подтвердить</button><button class="btn-reject" onclick="rejectVerif('${q.id}')">Отклонить</button>`}
+        </div>
+      </div>`;
+    }).join('');
+    const ids = (DB.verifIds || []).map(v => {
+      const u = DB.users.find(x => x.id === v.userId);
+      return `<div class="settings-row"><div><b>${escapeHtml(u ? u.username : '—')}</b>${VCHECK}<div class="muted">${escapeHtml(v.nick)} · UID ${escapeHtml(v.uid)}${v.by ? ' · подтвердил(а): ' + escapeHtml(v.by) : ''}</div></div>${hasRole('admin') ? `<button class="btn-unlink" onclick="revokeVerif('${v.userId}')">Снять</button>` : ''}</div>`;
+    }).join('');
+    return `<h3 class="sub-h">Заявки на верификацию (${pend.length})</h3>${reqs || '<div class="empty-admin">Заявок нет</div>'}
+      <h3 class="sub-h">Подтверждённые аккаунты (${(DB.verifIds || []).length})</h3>${ids || '<div class="empty-admin">Пока никого</div>'}`;
+  }
+  async function approveVerif(id) {
+    if (!hasRole('moderator')) return;
+    const q = (DB.verifReqs || []).find(x => x.id === id);
+    if (!await askConfirm({ danger: false, title: 'Подтвердить аккаунт?', text: 'Убедитесь, что доказательство показывает, что ник и UID принадлежат этому человеку. Аккаунт получит синюю галочку.', detail: q ? q.user + ': ' + q.nick + ', UID ' + q.uid : '', ok: 'Подтвердить' })) return;
+    await run(sb.rpc('resolve_verification', { p_id: id, p_approve: true }), { title: 'Аккаунт подтверждён', text: 'Рядом с логином появилась синяя галочка.', detail: q && q.user });
+  }
+  async function rejectVerif(id) {
+    if (!hasRole('moderator')) return;
+    const q = (DB.verifReqs || []).find(x => x.id === id);
+    const reason = await askConfirm({ title: 'Отклонить заявку?', text: 'Укажите причину: её увидит автор и сможет подать заявку снова.', detail: q && q.user, ok: 'Отклонить', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('resolve_verification', { p_id: id, p_approve: false, p_reason: reason }), { type: 'rejected', title: 'Заявка отклонена', text: 'Автор увидит причину.', detail: q && q.user });
+  }
+  async function revokeVerif(userId) {
+    if (!hasRole('admin')) return;
+    const u = DB.users.find(x => x.id === userId);
+    const reason = await askConfirm({ title: 'Снять подтверждение?', text: 'Галочка исчезнет, а открытые тейки этого аккаунта станут анонимными. Укажите причину.', detail: u && u.username, ok: 'Снять', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('revoke_verification', { p_user: userId, p_reason: reason }), { title: 'Подтверждение снято', text: 'Открытые тейки аккаунта стали анонимными.', detail: u && u.username });
+  }
+
+  // Отображаемое имя для технических аккаунтов (они не проходят верификацию)
+  async function saveDisplayName() {
+    const el = document.getElementById('settingsError'), name = document.getElementById('dnInput').value.trim().replace(/\s+/g, ' ');
+    el.className = 'auth-error';
+    if (!/^[A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9 _.-]{1,29}$/.test(name)) { el.textContent = 'Имя: 2–30 символов (буквы, цифры, пробел, _ . -)'; return; }
+    const r = await sb.rpc('set_display_name', { p_name: name });
+    if (r.error) { el.textContent = r.error.message; return; }
+    await syncDB(true); renderAuth(); await openSettings('');
+    const e2 = document.getElementById('settingsError');
+    if (e2) { e2.className = 'muted'; e2.textContent = 'Отображаемое имя сохранено: теперь оно показывается вместо логина.'; }
+  }
+  async function clearDisplayName() {
+    if (!await askConfirm({ danger: false, title: 'Сбросить отображаемое имя?', text: 'Публично снова будет показываться ваш логин для входа.', ok: 'Сбросить' })) return;
+    const r = await sb.rpc('clear_display_name');
+    await syncDB(true); renderAuth();
+    await openSettings(r.error ? 'Не удалось сбросить: ' + r.error.message : '');
+  }
+
+  async function syncDiscordEmail() {
+    const r = await sb.rpc('sync_discord_email');
+    await openSettings(r.error ? 'Не удалось синхронизировать: ' + r.error.message : '');
+    const el = document.getElementById('settingsError');
+    if (!r.error && el) { el.className = 'muted'; el.textContent = 'E-mail обновлён из данных Discord.'; }
+  }
+
+  async function linkProvider(id) {
+    const p = PROVIDERS.find(x => x.id === id);
+    if (!p) return;
+    const el = document.getElementById('settingsError');
+    store.set('reopenSettings', '1');
+    const { error } = await sb.auth.linkIdentity({ provider: id, options: { redirectTo: redirectHere() } });
+    if (error) {
+      store.del('reopenSettings');
+      el.textContent = /manual.?link/i.test(error.message)
+        ? 'В Supabase выключена ручная привязка аккаунтов: включите Enable Manual Linking в настройках Authentication.'
+        : 'Не удалось привязать ' + p.name + ': ' + error.message;
+    }
+  }
+
+  async function unlinkProvider(id) {
+    const p = PROVIDERS.find(x => x.id === id);
+    const ids = await getIdentities();
+    const d = p && ids && ids.find(i => i.provider === id);
+    if (!d) return openSettings();
+    if (ids.length < 2) return openSettings('Нельзя отвязать единственный способ входа.');
+    if (!await askConfirm({ danger: false, title: 'Отвязать ' + p.name + '?', text: 'Вход через ' + p.name + ' станет недоступен для этого аккаунта.', ok: 'Отвязать' })) return;
+    const { error } = await sb.auth.unlinkIdentity(d);
+    await openSettings(error ? 'Не удалось отвязать: ' + error.message : '');
+  }
+
+  // Вход через Discord: Supabase перенаправит на Discord и вернёт сюда с готовой сессией
+  async function loginDiscord() {
+    const el = document.getElementById('authError');
+    if (!sb) { el.textContent = 'База данных недоступна: библиотека Supabase не загрузилась.'; return; }
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: location.href.split('#')[0].split('?')[0] } });
+    if (error) el.textContent = 'Не удалось войти через Discord: ' + error.message;
+  }
+  document.getElementById('discordBtn').addEventListener('click', loginDiscord);
+
+  let authMode = 'login';
+  function openAuth(mode, msg) {
+    authMode = mode;
+    const $ = id => document.getElementById(id), reg = mode === 'register';
+    $('authForm').reset();
+    $('authCreds').classList.toggle('hidden', reg);
+    $('authUser').required = !reg;
+    $('authPass').required = !reg;
+    $('authSubmit').classList.toggle('hidden', reg);
+    $('authOr').classList.toggle('hidden', reg);
+    $('authTitle').textContent = reg ? 'Регистрация' : 'Вход';
+    $('discordBtn').textContent = reg ? 'Зарегистрироваться через Discord' : 'Войти через Discord';
+    $('authHint').textContent = reg ? 'Регистрация идёт через Discord. После входа вы выберете логин и пароль. Если забудете пароль, войдите через Discord и задайте новый в настройках.' : '';
+    $('authToggle').textContent = reg ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+    $('authError').textContent = msg || (store.ok ? '' : 'Хранилище браузера заблокировано: аккаунты не сохранятся после закрытия страницы. Откройте сайт в обычной вкладке браузера.');
+    openModal('authModal');
+  }
+  document.getElementById('authToggle').addEventListener('click', e => {
+    e.preventDefault();
+    openAuth(authMode === 'login' ? 'register' : 'login');
+  });
+  document.getElementById('authForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (authMode !== 'login') return;
+    if (!sb) { document.getElementById('authError').textContent = 'База данных недоступна: библиотека Supabase не загрузилась.'; return; }
+    const name = document.getElementById('authUser').value.trim();
+    const pass = document.getElementById('authPass').value;
+    const btn = document.getElementById('authSubmit');
+    btn.disabled = true;
+    let err;
+    try { err = await loginUser(name, pass); }
+    catch (ex) { err = 'Ошибка: ' + ex.message; }
+    btn.disabled = false;
+    if (err) { document.getElementById('authError').textContent = err; return; }
+    closeModal('authModal');
+    await loadSession();
+    await syncDB(true);
+    afterAuthChange();
+  });
+
+  // «Настроим ваш аккаунт»: после первой регистрации через Discord человек выбирает логин и пароль
+  const SAME_PASS = /different from the old|same_password/i;
+  let nameAsking = false;
+  function askSetup() {
+    if (nameAsking) return;
+    nameAsking = true;
+    document.getElementById('nameForm').reset();
+    document.getElementById('nameError').textContent = '';
+    openModal('nameModal');
+  }
+  document.getElementById('nameForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = document.getElementById('nameError'), btn = document.getElementById('nameSubmit');
+    const name = document.getElementById('nameInput').value.trim();
+    const p1 = document.getElementById('namePass').value, p2 = document.getElementById('namePass2').value;
+    const ve = validName(name);
+    if (ve) { err.textContent = ve; return; }
+    if (p1.length < 10) { err.textContent = 'Пароль — минимум 10 символов'; return; }
+    if (p1 !== p2) { err.textContent = 'Пароли не совпадают'; return; }
+    btn.disabled = true;
+    try {
+      const free = await sb.rpc('username_available', { p_name: name });
+      if (free.error) { err.textContent = 'Ошибка связи с сервером: ' + free.error.message; return; }
+      if (!free.data) { err.textContent = 'Такой логин уже занят'; return; }
+      const u = await sb.auth.updateUser({ password: p1 });
+      if (u.error && !SAME_PASS.test((u.error.code || '') + ' ' + u.error.message)) { err.textContent = 'Не удалось задать пароль: ' + u.error.message; return; }
+      const r = await sb.rpc('finish_account_setup', { p_name: name });
+      if (r.error) { err.textContent = r.error.message; return; }
+    } catch (ex) { err.textContent = 'Ошибка: ' + ex.message; return; }
+    finally { btn.disabled = false; }
+    nameAsking = false;
+    closeModal('nameModal');
+    await syncDB(true);
+    renderAuth();
+  });
+
+  // ===== ОБЖАЛОВАНИЕ ЗАПИСЕЙ =====
+  function openAppealModal() {
+    if (!currentUser()) return openAuth('login', 'Войдите, чтобы подать апелляцию');
+    const entries = DB.shame.concat(DB.honor).sort((a, b) => b.date - a.date);
+    if (!entries.length) { showResult({ type: 'info', title: 'Обжаловать пока нечего', text: 'На досках почёта и позора ещё нет записей.' }); return; }
+    document.getElementById('appealForm').reset();
+    document.getElementById('appealEntry').innerHTML = entries.map(e => {
+      const reason = e.reason.length > 50 ? e.reason.slice(0, 50) + '…' : e.reason;
+      return `<option value="${e.id}">${e.type === 'honor' ? 'Почёт' : 'Позор'}: ${escapeHtml(e.name)} (${escapeHtml(reason)})</option>`;
+    }).join('');
+    openModal('appealModal');
+  }
+  document.getElementById('appealForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const me = currentUser();
+    if (!me) return openAuth('login');
+    const entryId = document.getElementById('appealEntry').value;
+    const body = document.getElementById('appealText').value.trim();
+    if (!entryId || !body) return;
+    const en = DB.shame.concat(DB.honor).find(x => String(x.id) === String(entryId));
+    const { data, error } = await sb.from('appeals').insert({ entry_id: entryId, body, author_id: me.id }).select('id').single();
+    if (error) {
+      const dup = /appeals_one_open|duplicate/i.test(error.message);
+      showResult({ type: 'error', title: dup ? 'Апелляция уже подана' : 'Апелляция не отправлена',
+        text: dup ? 'Вы уже подали апелляцию на эту запись, она ещё рассматривается.' : error.message });
+      return;
+    }
+    closeModal('appealModal');
+    e.target.reset();
+    await syncDB(true);
+    openTicket(data.id);
+    showResult({ title: 'Апелляция подана', text: 'Тикет открыт: ответ старшего администратора появится в переписке.', detail: en && en.name });
+  });
+
+  // ===== ПРАВИЛА АПЕЛЛЯЦИЙ (текст можно править здесь) =====
+  const APPEAL_RULES = [
+    ['Только записи с досок.', 'Обжаловать можно записи на досках почёта и позора. Отзывы об игроках обжалованию не подлежат.'],
+    ['Пишите по делу.', 'Объясните, что именно в записи неверно: факты, даты, обстоятельства. Просьба «уберите» без причины не рассматривается. Ссылки на скриншоты, видео или переписку можно писать прямо в тикете.'],
+    ['Одна апелляция на запись.', 'Пока ваша апелляция не рассмотрена, подать вторую на ту же запись нельзя. После отказа — только если появились новые факты или доказательства.'],
+    ['Уважайте собеседника.', 'В тикете общаются только автор апелляции и старший администратор. Оскорбления, угрозы, давление и спам запрещены.'],
+    ['Личные данные под запретом.', 'Не публикуйте чужие адреса, телефоны, документы и личные аккаунты — ни в апелляции, ни в тикете.'],
+    ['Только правда.', 'Ложные сведения и поддельные доказательства — повод отклонить апелляцию.'],
+    ['Сроки.', 'Старший администратор старается рассмотреть апелляцию в течение 7 дней и может задать вопросы в тикете. Если ответа на вопрос нет 7 дней, апелляцию могут отклонить.'],
+    ['Решение старшего администратора.', 'Апелляцию рассматривает старший администратор сайта. Если она удовлетворена — запись убирается с доски, если отклонена — остаётся. Решение фиксируется в тикете, после чего тикет закрывается.']
+  ];
+  const APPEAL_RULES_NOTE = 'Старший администратор вправе отклонить любую апелляцию. За злоупотребления (ложь, оскорбления, спам) автору могут запретить подавать тейки и отзывы; снять запрет может только администратор.';
+  ['appealRulesBox', 'ticketRulesBox'].forEach(id => {
+    document.getElementById(id).innerHTML = '<b>Правила апелляций</b><ol>'
+      + APPEAL_RULES.map(r => `<li><b>${r[0]}</b> ${r[1]}</li>`).join('') + '</ol><p>' + APPEAL_RULES_NOTE + '</p>';
+  });
+
+  // ===== ТИКЕТ АПЕЛЛЯЦИИ: переписка автора и старшего администратора =====
+  let ticketId = null, ticketTimer = null, ticketSig = '';
+  const ticketOpen = () => document.getElementById('ticketModal').classList.contains('active');
+  const mapMsg = m => ({ id: m.id, appealId: m.appeal_id, author: m.author_name || '', senior_admin: !!m.is_senior_admin, text: m.body, date: Date.parse(m.created_at) });
+  const statusBadge = a => a.status === 'new' ? '<span class="badge role-moderator">открыт</span>'
+    : a.status === 'accepted' ? '<span class="badge honor">удовлетворена</span>' : '<span class="badge shame">отклонена</span>';
+
+  function openMyTickets() {
+    const me = currentUser();
+    if (!me) return openAuth('login', 'Войдите, чтобы увидеть свои тикеты');
+    const mine = DB.appeals.filter(a => a.authorId === me.id).sort((a, b) => b.date - a.date);
+    document.getElementById('myTicketsBody').innerHTML = mine.length ? mine.map(a => `<div class="request clickable" role="button" tabindex="0" onclick="openTicket('${a.id}')" onkeydown="if (event.key === 'Enter') openTicket('${a.id}')">
+        <div class="request-header">${statusBadge(a)}<span class="request-date">${formatDate(a.date)}</span></div>
+        <div class="request-name">${escapeHtml(a.label || 'Запись удалена')}</div>
+        <div class="request-reason">${escapeHtml(a.text.length > 90 ? a.text.slice(0, 90) + '…' : a.text)}</div>
+      </div>`).join('') : '<div class="empty-admin">Тикетов пока нет. Откройте апелляцию кнопкой «Обжаловать».</div>';
+    openModal('myTicketsModal');
+  }
+
+  function openTicket(id) {
+    if (!DB.appeals.some(a => a.id === id)) return;
+    ticketId = id; ticketSig = '';
+    document.getElementById('ticketFoot').dataset.k = '';
+    closeModal('myTicketsModal'); closeModal('appealModal'); closeModal('supportModal');
+    renderTicket();
+    openModal('ticketModal');
+    clearInterval(ticketTimer);
+    ticketTimer = setInterval(pollTicket, 6000);
+    pollTicket();
+  }
+
+  // Пока тикет открыт, переписка подтягивается каждые несколько секунд
+  async function pollTicket() {
+    if (!ticketOpen()) { clearInterval(ticketTimer); return; }
+    const { data, error } = await sb.from('appeal_messages').select('*').eq('appeal_id', ticketId);
+    if (error) return;
+    DB.msgs = DB.msgs.filter(m => m.appealId !== ticketId).concat(data.map(mapMsg));
+    renderTicket();
+  }
+
+  function renderTicket() {
+    const a = DB.appeals.find(x => x.id === ticketId);
+    if (!a) { closeModal('ticketModal'); return; }
+    const isSeniorAdmin = hasRole('senior_admin'), open = a.status === 'new';
+    const msgs = DB.msgs.filter(m => m.appealId === a.id).sort((x, y) => x.date - y.date);
+    document.getElementById('ticketTitle').textContent = 'Тикет #' + a.id.slice(0, 6).toUpperCase();
+    document.getElementById('ticketSub').innerHTML = `${statusBadge(a)} <b>${escapeHtml(a.label || 'Запись удалена')}</b><br>Участники: ${escapeHtml(a.author || '—')} (автор апелляции) и старший администратор сайта`;
+    const sig = a.status + msgs.map(m => m.id).join();
+    if (sig !== ticketSig) {
+      ticketSig = sig;
+      const log = document.getElementById('ticketLog');
+      const keep = log.scrollHeight - log.scrollTop - log.clientHeight > 40 ? log.scrollTop : -1;
+      const bubble = m => `<div class="tmsg ${m.senior_admin ? 'senior_admin' : ''}"><div class="who"><span>${escapeHtml(m.author || '—')}${m.senior_admin ? ', старший администратор' : ''}</span><span>${formatDate(m.date)}</span></div><div class="txt">${escapeHtml(m.text)}</div></div>`;
+      const hint = open && !msgs.some(m => m.senior_admin)
+        ? `<div class="ticket-closed">${isSeniorAdmin ? 'Ответьте пользователю или примите решение ниже.' : 'Тикет создан. Старший администратор ответит здесь.'}</div>` : '';
+      log.innerHTML = [{ author: a.author, senior_admin: false, text: a.text, date: a.date }].concat(msgs).map(bubble).join('') + hint;
+      log.scrollTop = keep < 0 ? log.scrollHeight : keep;
+    }
+    const foot = document.getElementById('ticketFoot'), k = !open ? 'c' : isSeniorAdmin ? 'o' : 'u';
+    if (foot.dataset.k !== k) {
+      foot.dataset.k = k;
+      foot.innerHTML = !open
+        ? `<div class="ticket-closed">Тикет закрыт: апелляция ${a.status === 'accepted' ? 'удовлетворена, запись убрана с доски' : 'отклонена'}${a.resolvedBy ? ' (' + escapeHtml(a.resolvedBy) + ')' : ''}.</div>`
+        : `<div class="ticket-reply"><textarea id="ticketText" maxlength="1000" placeholder="Напишите сообщение (Enter — отправить, Shift+Enter — новая строка)"></textarea><button type="button" onclick="sendTicketMsg()">Отправить</button></div>`
+          + (isSeniorAdmin ? `<div class="request-actions spaced"><button class="btn-approve" onclick="resolveAppeal('${a.id}', true)">Удовлетворить (убрать с доски)</button><button class="btn-reject" onclick="resolveAppeal('${a.id}', false)">Отклонить</button></div>` : '');
+    }
+  }
+
+  async function sendTicketMsg() {
+    const t = document.getElementById('ticketText');
+    const body = t ? t.value.trim() : '';
+    if (!body) return;
+    t.disabled = true;
+    const { error } = await sb.from('appeal_messages').insert({ appeal_id: ticketId, body });
+    t.disabled = false;
+    if (error) { showResult({ type: 'error', title: 'Сообщение не отправлено', text: error.message }); return; }
+    t.value = '';
+    await pollTicket();
+    t.focus();
+  }
+  document.getElementById('ticketFoot').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'ticketText') { e.preventDefault(); sendTicketMsg(); }
+  });
+
+  // ===== ПОДДЕРЖКА: обращения пользователей и ответы персонала =====
+  // Апелляции на записи остаются отдельным механизмом: их рассматривает только старший администратор.
+  // Минимальные роли здесь только для подсказок: настоящую проверку делает база (support_min_role в 23-support.sql).
+  const SUPPORT_CATS = {
+    question:     ['Вопрос', 'Спросите о сайте, правилах, досках или своём аккаунте.', 'moderator'],
+    disagreement: ['Несогласие с решением', 'Не согласны с отклонённым тейком или отзывом, запретом или снятием верификации.', 'admin'],
+    bug:          ['Сообщить о баге', 'Что-то сломалось или работает не так. Напишите, что делали и что произошло.', 'moderator'],
+    suggestion:   ['Предложить идею', 'Что улучшить или добавить на сайте.', 'moderator'],
+    report:       ['Пожаловаться', 'Жалоба на пользователя, отзыв, запись или поведение сотрудника.', 'admin'],
+    account:      ['Проблема с аккаунтом', 'Вход, верификация, код доступа, имя, роль.', 'admin'],
+    other:        ['Другое', 'Всё, что не подошло под остальные пункты.', 'moderator'],
+    qc:           ['Контроль качества', 'Спор по решению старшего администратора или жалоба на него. Видит только контроль качества.', 'qc']
+  };
+  const SUPPORT_WHO = { moderator: 'Отвечают модераторы и администраторы', admin: 'Отвечают администраторы', qc: 'Рассматривает только контроль качества' };
+  // Может ли текущий пользователь отвечать (настоящую проверку делает база: support_write_ok)
+  const supportCanWrite = s => isQC() || (s.category !== 'qc' && !s.escalated && hasRole(SUPPORT_CATS[s.category][2]));
+  const SUPPORT_STATUS = { open: ['role-moderator', 'ждёт ответа'], answered: ['honor', 'есть ответ'], closed: ['shame', 'закрыто'] };
+  let supportEditing = null, supportCat = null, supportId = null, supportTimer = null, supportSig = '';
+  const supportBadge = s => `<span class="badge ${SUPPORT_STATUS[s][0]}">${SUPPORT_STATUS[s][1]}</span>`;
+  const supportOpenNow = () => document.getElementById('supportTicketModal').classList.contains('active');
+
+  function openSupport() {
+    const me = currentUser();
+    if (!me) return openAuth('login', 'Войдите, чтобы написать в поддержку');
+    document.getElementById('supportCats').innerHTML =
+      `<div class="request clickable" role="button" tabindex="0" onclick="closeModal('supportModal'); openAppealModal()"><div class="request-name">Апелляция на запись</div><div class="request-reason">Считаете, что запись на доске незаслуженна. Рассматривает только старший администратор.</div></div>`
+      + Object.entries(SUPPORT_CATS).map(([k, c]) => `<div class="request clickable" role="button" tabindex="0" onclick="openSupportNew('${k}')" onkeydown="if (event.key === 'Enter') openSupportNew('${k}')"><div class="request-name">${c[0]}</div><div class="request-reason">${c[1]} <i>${SUPPORT_WHO[c[2]]}.</i></div></div>`).join('');
+    const mine = [].concat(
+      (DB.appeals || []).filter(a => a.authorId === me.id).map(a => ({ t: 'a', id: a.id, date: a.date, badge: statusBadge(a), name: a.label || 'Запись удалена', kind: 'Апелляция', text: a.text })),
+      (DB.support || []).filter(s => s.authorId === me.id).map(s => ({ t: 's', id: s.id, date: s.date, badge: supportBadge(s.status), name: s.subject, kind: SUPPORT_CATS[s.category][0], text: s.text }))
+    ).sort((a, b) => b.date - a.date);
+    document.getElementById('supportMine').innerHTML = mine.length ? mine.map(x => `<div class="request clickable" role="button" tabindex="0" onclick="${x.t === 'a' ? 'openTicket' : 'openSupportTicket'}('${x.id}')">
+        <div class="request-header"><span class="badge role-moderator">${escapeHtml(x.kind)}</span>${x.badge}<span class="request-date">${formatDate(x.date)}</span></div>
+        <div class="request-name">${escapeHtml(x.name)}</div>
+        <div class="request-reason">${escapeHtml(x.text.length > 90 ? x.text.slice(0, 90) + '…' : x.text)}</div></div>`).join('')
+      : '<div class="empty-admin">Обращений пока нет.</div>';
+    closeModal('supportNewModal'); closeModal('supportTicketModal');
+    openModal('supportModal');
+  }
+
+  function openSupportNew(cat) {
+    if (!SUPPORT_CATS[cat]) return;
+    supportCat = cat;
+    document.getElementById('supportForm').reset();
+    document.getElementById('supportNewTitle').textContent = SUPPORT_CATS[cat][0];
+    document.getElementById('supportNewNote').textContent = SUPPORT_CATS[cat][1] + ' ' + SUPPORT_WHO[SUPPORT_CATS[cat][2]] + '.';
+    closeModal('supportModal');
+    openModal('supportNewModal');
+  }
+
+  document.getElementById('supportForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const me = currentUser();
+    if (!me || !supportCat) return;
+    const subject = document.getElementById('supportSubject').value.trim();
+    const body = document.getElementById('supportBody').value.trim();
+    if (subject.length < 3 || !body) return;
+    const { data, error } = await sb.from('support_tickets').insert({ category: supportCat, subject, body }).select('id').single();
+    if (error) { showResult({ type: 'error', title: 'Обращение не отправлено', text: error.message }); return; }
+    closeModal('supportNewModal');
+    await syncDB(true);
+    showResult({ title: 'Обращение отправлено', text: 'Ответ появится в обращении и в уведомлениях.', detail: subject });
+    if (data) openSupportTicket(data.id);
+  });
+
+  const supportMsg = m => ({ id: m.id, ticketId: m.ticket_id, authorId: m.author_id, edited: m.edited_at ? Date.parse(m.edited_at) : 0, author: m.author_name || '', role: m.author_role || '', staff: !!m.is_staff, text: m.body, date: Date.parse(m.created_at) });
+
+  function openSupportTicket(id) {
+    if (!(DB.support || []).some(s => s.id === id)) return;
+    supportId = id; supportSig = ''; supportEditing = null;
+    document.getElementById('supportTicketFoot').dataset.k = '';
+    closeModal('supportModal');
+    renderSupportTicket();
+    openModal('supportTicketModal');
+    clearInterval(supportTimer);
+    supportTimer = setInterval(pollSupportTicket, 6000);
+    pollSupportTicket();
+  }
+
+  async function pollSupportTicket() {
+    if (!supportOpenNow()) { clearInterval(supportTimer); return; }
+    const [m, t] = await Promise.all([
+      sb.from('support_messages').select('*').eq('ticket_id', supportId),
+      sb.from('support_tickets').select('*').eq('id', supportId).maybeSingle()
+    ]);
+    if (m.error) return;
+    DB.supportMsgs = (DB.supportMsgs || []).filter(x => x.ticketId !== supportId).concat(m.data.map(supportMsg));
+    if (t.data) { const s = DB.support.find(x => x.id === supportId); if (s) { s.status = t.data.status; s.escalated = !!t.data.escalated; s.reviewedBy = t.data.reviewed_by_name || ''; s.closedBy = t.data.closed_by_name || ''; s.closedAt = t.data.closed_at ? Date.parse(t.data.closed_at) : 0; } }
+    renderSupportTicket();
+  }
+
+  function renderSupportTicket() {
+    const s = (DB.support || []).find(x => x.id === supportId), me = currentUser();
+    if (!s || !me) { closeModal('supportTicketModal'); return; }
+    const mineT = s.authorId === me.id;
+    const handler = !mineT && supportCanWrite(s);
+    const msgs = (DB.supportMsgs || []).filter(m => m.ticketId === s.id).sort((a, b) => a.date - b.date);
+    document.getElementById('supportTicketTitle').textContent = 'Обращение #' + s.id.slice(0, 6).toUpperCase();
+    document.getElementById('supportTicketSub').innerHTML = `${supportBadge(s.status)} <b>${escapeHtml(s.subject)}</b><br>${SUPPORT_CATS[s.category][0]} · ${escapeHtml(s.author || '—')} · ${(s.escalated ? SUPPORT_WHO.qc : SUPPORT_WHO[SUPPORT_CATS[s.category][2]]).toLowerCase()}${s.escalated ? ' (передано выше)' : ''}${s.reviewedBy ? ' · пересмотр: ' + escapeHtml(s.reviewedBy) : ''}`;
+    const sig = s.status + (s.escalated ? 'e' : '') + msgs.map(m => m.id + ':' + m.edited).join();
+    if (sig !== supportSig && !supportEditing) {
+      supportSig = sig;
+      const log = document.getElementById('supportTicketLog');
+      const keep = log.scrollHeight - log.scrollTop - log.clientHeight > 40 ? log.scrollTop : -1;
+      const canEdit = m => isQC() && m.staff && m.authorId === me.id && s.status !== 'closed' && m.id;
+      const bubble = m => `<div class="tmsg ${m.staff ? 'senior_admin' : ''}"><div class="who"><span>${escapeHtml(m.author || '—')}${m.staff && m.role ? ', ' + escapeHtml(ROLES[m.role] || '') : ''}${m.edited ? ' · изменено' : ''}</span><span>${formatDate(m.date)}</span></div>${supportEditing === m.id
+        ? `<textarea id="supportEditText" maxlength="1000">${escapeHtml(m.text)}</textarea><div class="request-actions spaced"><button class="btn-approve" onclick="saveSupportEdit()">Сохранить</button><button class="btn-view" onclick="cancelSupportEdit()">Отмена</button></div>`
+        : `<div class="txt">${escapeHtml(m.text)}</div>${canEdit(m) ? `<div class="request-actions spaced"><button class="btn-view" onclick="editSupportMsg('${m.id}')">Изменить ответ</button></div>` : ''}`}</div>`;
+      log.innerHTML = [{ author: s.author, staff: false, text: s.text, date: s.date }].concat(msgs).map(bubble).join('');
+      log.scrollTop = keep < 0 ? log.scrollHeight : keep;
+    }
+    const foot = document.getElementById('supportTicketFoot'), k = s.status + (s.escalated ? 'e' : '') + (handler ? 'h' : mineT ? 'm' : 'x') + (isQC() ? 'q' : '');
+    if (foot.dataset.k !== k) {
+      foot.dataset.k = k;
+      const canEscalate = s.category !== 'qc' && !s.escalated && !isQC() && (handler || (mineT && s.status === 'answered'));
+      const canReopen = handler || (mineT && s.closedAt && Date.now() - s.closedAt < 7 * 864e5);
+      foot.innerHTML = s.status === 'closed'
+        ? `<div class="ticket-closed">Обращение закрыто${s.closedBy ? ' (' + escapeHtml(s.closedBy) + ')' : ''}.</div>` + (canReopen || (mineT && s.category !== 'qc' && !s.escalated) ? `<div class="request-actions spaced">${isQC() && !mineT ? `<button class="btn-approve" onclick="reviewSupport()">Пересмотр</button>` : canReopen ? `<button class="btn-approve" onclick="setSupportStatus(false)">Открыть заново</button>` : ''}${s.category !== 'qc' && !s.escalated && !isQC() && (handler || mineT) ? `<button class="btn-view" onclick="escalateSupport()">Передать в контроль качества</button>` : ''}</div>` : '')
+        : (mineT || handler ? `<div class="ticket-reply"><textarea id="supportText" maxlength="1000" placeholder="Напишите сообщение (Enter — отправить, Shift+Enter — новая строка)"></textarea><button type="button" onclick="sendSupportMsg()">Отправить</button></div>` : '')
+          + (mineT || handler ? `<div class="request-actions spaced"><button class="btn-reject" onclick="setSupportStatus(true)">${handler ? 'Закрыть обращение' : 'Вопрос решён, закрыть'}</button>${canEscalate ? `<button class="btn-view" onclick="escalateSupport()">Передать в контроль качества</button>` : ''}</div>` : '');
+    }
+  }
+
+  async function sendSupportMsg() {
+    const t = document.getElementById('supportText');
+    const body = t ? t.value.trim() : '';
+    if (!body) return;
+    t.disabled = true;
+    const { error } = await sb.from('support_messages').insert({ ticket_id: supportId, body });
+    t.disabled = false;
+    if (error) { showResult({ type: 'error', title: 'Сообщение не отправлено', text: error.message }); return; }
+    t.value = '';
+    await pollSupportTicket();
+    syncDB(false);
+    t.focus();
+  }
+  async function setSupportStatus(close) {
+    const { error } = await sb.rpc('set_support_status', { p_ticket: supportId, p_close: close });
+    if (error) { showResult({ type: 'error', title: 'Не удалось изменить обращение', text: error.message }); return; }
+    document.getElementById('supportTicketFoot').dataset.k = '';
+    await syncDB(true);
+    await pollSupportTicket();
+  }
+  async function reviewSupport() {
+    if (!confirm('Открыть обращение на пересмотр? Автор получит уведомление, дальше отвечает только контроль качества.')) return;
+    const { error } = await sb.rpc('review_support_ticket', { p_ticket: supportId });
+    if (error) { showResult({ type: 'error', title: 'Не удалось открыть на пересмотр', text: error.message }); return; }
+    document.getElementById('supportTicketFoot').dataset.k = ''; supportSig = '';
+    await syncDB(true);
+    await pollSupportTicket();
+  }
+  function editSupportMsg(id) { supportEditing = id; supportSig = ''; renderSupportTicket(); const t = document.getElementById('supportEditText'); if (t) t.focus(); }
+  function cancelSupportEdit() { supportEditing = null; supportSig = ''; renderSupportTicket(); }
+  async function saveSupportEdit() {
+    const t = document.getElementById('supportEditText');
+    const body = t ? t.value.trim() : '';
+    if (!body || !supportEditing) return;
+    const { error } = await sb.rpc('edit_support_message', { p_msg: supportEditing, p_body: body });
+    if (error) { showResult({ type: 'error', title: 'Ответ не изменён', text: error.message }); return; }
+    supportEditing = null; supportSig = '';
+    await pollSupportTicket();
+  }
+  async function escalateSupport() {
+    if (!confirm('Передать обращение в контроль качества? Дальше его будет рассматривать только он.')) return;
+    const { error } = await sb.rpc('escalate_support_ticket', { p_ticket: supportId });
+    if (error) { showResult({ type: 'error', title: 'Не удалось передать', text: error.message }); return; }
+    document.getElementById('supportTicketFoot').dataset.k = '';
+    await syncDB(true);
+    await pollSupportTicket();
+  }
+  document.getElementById('supportTicketFoot').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'supportText') { e.preventDefault(); sendSupportMsg(); }
+  });
+
+  // Раздел панели: обращения, на которые может отвечать текущий сотрудник (кроме собственных)
+  function supportStaffList() {
+    const me = currentUser();
+    return (DB.support || []).filter(s => me && s.authorId !== me.id && (isQC() || (s.category !== 'qc' && hasRole(SUPPORT_CATS[s.category][2]))));
+  }
+  function supportHtml() {
+    const list = supportStaffList().sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || (a.status === 'answered') - (b.status === 'answered') || b.date - a.date);
+    if (!list.length) return '<div class="empty-admin">Обращений пока нет</div>';
+    return `<p class="panel-note">Здесь обращения, на которые вы можете отвечать. Свои обращения открываются через кнопку «Поддержка» на сайте. Апелляции на записи находятся в отдельном разделе у старшего администратора.</p>`
+      + list.map(s => `<div class="request clickable" role="button" tabindex="0" onclick="openSupportTicket('${s.id}')">
+        <div class="request-header"><span class="badge role-moderator">${SUPPORT_CATS[s.category][0]}</span>${supportBadge(s.status)}<span class="request-date">${formatDate(s.date)}</span></div>
+        <div class="request-name">${escapeHtml(s.subject)}</div>
+        <div class="request-reason">${escapeHtml(s.text.length > 120 ? s.text.slice(0, 120) + '…' : s.text)}</div>
+        <div class="request-author">Автор: ${escapeHtml(s.author || '—')}</div></div>`).join('');
+  }
+
+  // ===== ЗАПРЕТ ТЕЙКОВ =====
+  const isBanned = id => DB.bans.some(b => b.userId === id);
+
+  // true, если у текущего пользователя запрет (и показывает плашку с причиной отказа)
+  function guardBan() {
+    const me = currentUser(), ban = me && DB.bans.find(b => b.userId === me.id);
+    if (!ban) return false;
+    showResult({ type: 'rejected', title: 'Тейки запрещены', duration: 0,
+      text: 'Вы не можете подавать записи и отзывы' + (ban.by ? ' (запретил: ' + ban.by + ')' : '') + '. Снять запрет может только администратор.' });
+    return true;
+  }
+
+  // Кнопка в панели модератора (под заявкой): ставить запрет можно только тем, кто ниже по роли
+  function banControl(userId) {
+    const me = currentUser(), t = DB.users.find(u => u.id === userId);
+    if (!me || !t) return '';
+    if (isBanned(userId)) return '<span class="ban-note">тейки и отзывы запрещены</span>';
+    if (me.id === t.id || RANK[me.role] <= RANK[t.role]) return '';
+    return `<button class="btn-ban" onclick="banTakes('${userId}')">Запретить тейки</button>`;
+  }
+  // В админ-панели запрет можно только снять (ставится он в панели модератора)
+  function adminBanControl(me, u) {
+    if (isBanned(u.id)) return `<button class="btn-edit" onclick="unbanTakes('${u.id}')">Снять запрет тейков</button>`;
+    return '';
+  }
+  async function banTakes(userId) {
+    if (!hasRole('moderator')) return;
+    const t = DB.users.find(u => u.id === userId);
+    if (!t || !await askConfirm({ title: 'Запретить тейки?', text: 'Пользователь не сможет подавать записи и отзывы. Снять запрет сможет только администратор.', detail: t.username, ok: 'Запретить' })) return;
+    await run(sb.rpc('ban_takes', { p_target: userId }),
+      { type: 'rejected', title: 'Тейки запрещены', text: 'Пользователь больше не может подавать записи и отзывы.', detail: t.username });
+  }
+  async function unbanTakes(userId) {
+    if (!hasRole('admin')) return;
+    const t = DB.users.find(u => u.id === userId);
+    await run(sb.rpc('unban_takes', { p_target: userId }),
+      { title: 'Запрет снят', text: 'Пользователь снова может подавать тейки и отзывы.', detail: t && t.username });
+  }
+
+  // ===== ЖУРНАЛ АУДИТА (модератор и выше) =====
+  // [значок, текст действия, группа для фильтра]
+  const AUDIT = {
+    take_submitted: ['', 'подал(а) тейк', 'takes'],
+    staff_code_login: ['', 'вошёл(ла) по коду доступа', 'accounts'],
+    staff_code_set: ['', 'выдал(а) код доступа', 'accounts'],
+    chat_deleted: ['', 'удалил(а) чужое сообщение в чате', 'accounts'],
+    badge_changed: ['', 'изменил(а) значок аккаунта', 'accounts'],
+    take_approved: ['', 'одобрил(а) тейк', 'takes'],
+    take_rejected: ['', 'отклонил(а) тейк', 'takes'],
+    take_deleted: ['', 'удалил(а) тейк с доски', 'takes'],
+    take_edited: ['', 'изменил(а) тейк на доске', 'takes'],
+    take_edit_requested: ['', 'подал(а) заявку на правку тейка', 'takes'],
+    take_edit_approved: ['', 'подтвердил(а) правку тейка', 'takes'],
+    take_edit_rejected: ['', 'отклонил(а) правку тейка', 'takes'],
+    take_moved: ['', 'перенёс(ла) тейк на другую доску', 'takes'],
+    take_move_requested: ['', 'подал(а) заявку на перенос тейка', 'takes'],
+    review_submitted: ['', 'оставил(а) отзыв', 'reviews'],
+    review_approved: ['', 'одобрил(а) отзыв', 'reviews'],
+    review_rejected: ['', 'отклонил(а) отзыв', 'reviews'],
+    review_deleted: ['', 'удалил(а) отзыв', 'reviews'],
+    reaction_added: ['', 'поставил(а) реакцию', 'reactions'],
+    reaction_changed: ['', 'сменил(а) реакцию', 'reactions'],
+    reaction_removed: ['', 'снял(а) реакцию', 'reactions'],
+    account_created: ['', 'зарегистрировался(ась)', 'accounts'],
+    role_changed: ['', 'изменил(а) роль', 'accounts'],
+    renamed: ['', 'переименовал(а)', 'accounts'],
+    account_deleted: ['', 'удалил(а) аккаунт', 'accounts'],
+    takes_banned: ['', 'запретил(а) тейки', 'bans'],
+    takes_unbanned: ['', 'снял(а) запрет тейков', 'bans'],
+    appeal_submitted: ['', 'подал(а) апелляцию', 'appeals'],
+    appeal_accepted: ['', 'удовлетворил(а) апелляцию', 'appeals'],
+    appeal_rejected: ['', 'отклонил(а) апелляцию', 'appeals'],
+    support_submitted: ['', 'обратился(ась) в поддержку', 'support'],
+    support_closed: ['', 'закрыл(а) обращение в поддержку', 'support'],
+    support_escalated: ['', 'передал(а) обращение в контроль качества', 'support'],
+    support_reviewed: ['', 'открыл(а) обращение на пересмотр', 'support'],
+    support_answer_edited: ['', 'изменил(а) ответ контроля качества', 'support']
+  };
+  const AUDIT_FILTERS = [['all', 'Все действия'], ['takes', 'Тейки'], ['reviews', 'Отзывы'], ['reactions', 'Реакции'], ['accounts', 'Аккаунты'], ['bans', 'Запреты'], ['appeals', 'Апелляции'], ['support', 'Поддержка']];
+  let staffSub = 'queue', auditRows = [], auditLimit = 200, auditFilter = 'all', auditQuery = '', auditError = '';
+
+  async function loadAudit() {
+    if (!sb || !hasRole('moderator')) return;
+    const { data, error } = await sb.from('audit_log').select('*').order('created_at', { ascending: false }).limit(auditLimit);
+    auditError = error ? error.message + (/relation|schema cache|does not exist/i.test(error.message) ? ' Похоже, SQL-скрипт ещё не выполнен.' : '') : '';
+    auditRows = error ? [] : data;
+    renderAuditList();
+  }
+
+  // Журнал показывается во вкладке «Журнал» единой панели управления
+  const auditOpen = () => staffSub === 'audit' && !document.getElementById('view-staff').classList.contains('hidden');
+
+  function auditToolsHtml() {
+    return `<div class="audit-tools">
+        <select onchange="auditFilter = this.value; renderAuditList()">${AUDIT_FILTERS.map(([k, t]) => `<option value="${k}" ${auditFilter === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <input class="user-search" placeholder="Поиск по имени, тейку или тексту..." oninput="auditQuery = this.value; renderAuditList()">
+        <button onclick="loadAudit()">Обновить</button>
+      </div>
+      <div class="audit-list"></div>`;
+  }
+  function fillAudit(el) {
+    const inp = el.querySelector('.audit-tools .user-search');
+    if (inp) inp.value = auditQuery;
+    renderAuditList();
+  }
+
+  function renderAuditList() {
+    document.querySelectorAll('.audit-list').forEach(el => {
+      if (auditError) { el.innerHTML = `<div class="auth-error">Не удалось загрузить журнал: ${escapeHtml(auditError)}</div>`; return; }
+      const q = auditQuery.trim().toLowerCase();
+      const rows = auditRows.filter(r => {
+        const a = AUDIT[r.action] || ['•', r.action, 'other'];
+        if (auditFilter !== 'all' && a[2] !== auditFilter) return false;
+        return !q || [r.actor_name, a[1], r.target, r.details].join(' ').toLowerCase().includes(q);
+      });
+      el.innerHTML = rows.map(r => {
+        const a = AUDIT[r.action] || ['•', r.action, 'other'];
+        return `<div class="audit-row">
+          <div class="audit-time">${formatDate(Date.parse(r.created_at))}</div>
+          <div><b>${escapeHtml(r.actor_name || 'система')}</b> ${a[1]}${r.target ? ` <span class="audit-target">${escapeHtml(r.target)}</span>` : ''}
+            ${r.details ? `<div class="audit-details">${escapeHtml(r.details)}</div>` : ''}</div>
+        </div>`;
+      }).join('') || '<div class="empty-admin">Записей пока нет</div>';
+      if (auditRows.length >= auditLimit) el.innerHTML += '<button class="audit-more" onclick="auditLimit += 200; loadAudit()">Показать ещё</button>';
+    });
+  }
+
+  // ===== ЕДИНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ: заявки, аккаунты, удаление, апелляции, журнал =====
+  function queueHtml() {
+    const reqs = [...DB.pending].sort((a, b) => a.date - b.date).map(i => `
+      <div class="request ${i.type}">
+        <div class="request-header"><span class="badge ${i.type}">${i.type === 'honor' ? 'Почёт' : 'Позор'}</span><span class="request-date">${formatDate(i.date)}</span></div>
+        <div class="request-name">${escapeHtml(i.name)}</div>
+        <div class="request-reason">${escapeHtml(i.reason)}${proofHtml(i.proof)}</div>
+        ${i.author ? `<div class="request-author">Предложил: ${escapeHtml(i.author)}</div>` : ''}
+        ${staffAuthorHtml(i)}
+        <div class="request-actions">
+          <button class="btn-approve" onclick="approve('${i.id}')">Одобрить</button>          <button class="btn-reject" onclick="reject('${i.id}')">Отклонить</button>
+          ${i.authorId ? banControl(i.authorId) : ''}
+        </div>
+      </div>`).join('');
+    const revs = [...DB.pendingReviews].sort((a, b) => a.date - b.date).map(r => `
+      <div class="request">
+        <div class="request-header">${renderStars(r.rating)}<span class="request-date">${formatDate(r.date)}</span></div>
+        <div class="request-name">${escapeHtml(r.playerName)}</div>
+        <div class="request-reason">${escapeHtml(r.text)}</div>
+        ${r.author ? `<div class="request-author">Автор: ${escapeHtml(r.author)}</div>` : ''}
+        <div class="request-actions">
+          <button class="btn-approve" onclick="approveReview('${r.id}')">Одобрить</button>
+          <button class="btn-reject" onclick="rejectReview('${r.id}')">Отклонить</button>
+          ${r.authorId ? banControl(r.authorId) : ''}
+        </div>
+      </div>`).join('');
+    return `<h3 class="sub-h">Заявки на доски (${DB.pending.length})</h3>${reqs || '<div class="empty-admin">Заявок нет</div>'}
+      <h3 class="sub-h">Отзывы (${DB.pendingReviews.length})</h3>${revs || '<div class="empty-admin">Отзывов нет</div>'}`;
+  }
+
+  async function approve(id) {
+    if (!hasRole('moderator')) return;
+    const e = DB.pending.find(x => x.id === id);
+    await run(sb.from('entries').update({ status: 'approved' }).eq('id', id),
+      { title: 'Тейк одобрен', text: e ? `Запись опубликована на доске ${e.type === 'honor' ? 'почёта' : 'позора'}.` : 'Запись опубликована на доске.', detail: e && e.name });
+  }
+  async function reject(id) {
+    if (!hasRole('moderator')) return;
+    const e = DB.pending.find(x => x.id === id);
+    const reason = await askConfirm({ title: 'Отклонить заявку?', text: 'Укажите причину: она попадёт в журнал.', detail: e && e.name, ok: 'Отклонить', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('reject_entry', { p_id: id, p_reason: reason }),
+      { type: 'rejected', title: 'Тейк отклонён', text: 'Запись не попадёт на доску.', detail: e && e.name });
+  }
+  async function approveReview(id) {
+    if (!hasRole('moderator')) return;
+    const r = DB.pendingReviews.find(x => x.id === id);
+    await run(sb.from('reviews').update({ status: 'approved' }).eq('id', id),
+      { title: 'Отзыв одобрен', text: 'Отзыв опубликован в профиле игрока.', detail: r && r.playerName });
+  }
+  async function rejectReview(id) {
+    if (!hasRole('moderator')) return;
+    const r = DB.pendingReviews.find(x => x.id === id);
+    const reason = await askConfirm({ title: 'Отклонить отзыв?', text: 'Укажите причину: она попадёт в журнал.', detail: r && r.playerName, ok: 'Отклонить', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('reject_review', { p_id: id, p_reason: reason }),
+      { type: 'rejected', title: 'Отзыв отклонён', text: 'Он не появится на сайте.', detail: r && r.playerName });
+  }
+
+  // ===== Функции администраторов: права и удаление =====
+
+  // Старший администратор назначает user/moderator/admin; администратор — только user/moderator и только тем, кто ниже администратора.
+  function assignableRoles(actor, target) {
+    if (target.id === actor.id || target.role === 'senior_admin') return [];
+    if (actor.role === 'senior_admin') return ['user', 'tester', 'moderator', 'admin', 'qc'];
+    if (actor.role === 'admin' && target.role !== 'qc' && RANK[target.role] < RANK.admin) return ['user', 'tester', 'moderator'];
+    return [];
+  }
+
+  function renderUserList() {
+    const me = currentUser(), el = document.getElementById('userList');
+    if (!me || !el) return;
+    const sa = hasRole('senior_admin');
+    const q = userQuery.trim().toLowerCase().replace(/^#/, '');
+    const list = DB.users.filter(u => u.username.toLowerCase().includes(q) || String(u.uid) === q)
+      .sort((a, b) => sa ? a.uid - b.uid : RANK[b.role] - RANK[a.role] || a.username.localeCompare(b.username, 'ru'));
+    el.innerHTML = list.map(u => {
+      const opts = assignableRoles(me, u);
+      return `<div class="approved-item">
+        <div class="info">
+          <div class="name"><span class="uid">#${u.uid}</span>${escapeHtml(u.username)}${userIcons(u)} <span class="badge role-${u.role}">${ROLES[u.role]}</span>${u.id === me.id ? '<span class="you">(вы)</span>' : ''}</div>
+          <div class="reason">${u.created ? 'Регистрация: ' + formatDate(u.created) : 'Встроенный аккаунт'}${sa ? ', внутренний ID: ' + escapeHtml(String(u.id)) : ''}</div>
+        </div>
+        <div class="actions">
+          ${adminBanControl(me, u)}
+          ${opts.length ? `<select onchange="setRole('${u.id}', this.value)">${opts.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLES[r]}</option>`).join('')}</select>` : ''}
+          ${canSetCode(me, u) ? `<button class="btn-edit" onclick="openStaffCode('${u.id}')">Выдать код</button>` : ''}
+          ${sa ? Object.keys(BADGES).map(b => `<button class="btn-edit" title="${BADGES[b]}" onclick="toggleBadge('${u.id}', '${b}')">${(u.badges || []).includes(b) ? '✓ ' : ''}${b === 'legacy' ? 'Legacy' : 'Бывший'}</button>`).join('') : ''}
+          ${sa ? `<button class="btn-edit" onclick="openRename('${u.id}')">Имя</button>${isBuiltin(u) || u.id === me.id ? '' : `<button onclick="deleteAccount('${u.id}')">Удалить</button>`}` : ''}
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty-admin">Никого не найдено</div>';
+  }
+
+  async function setRole(id, role) {
+    if (!hasRole('admin')) return;
+    const u = DB.users.find(x => x.id === id);
+    const ok = await run(sb.rpc('set_role', { p_target: id, p_role: role }),
+      { title: 'Роль изменена', text: `Теперь у пользователя роль «${ROLES[role]}».`, detail: u && u.username });
+    if (ok && RANK[role] >= 1) openStaffCode(id);   // при выдаче прав сразу просим задать код доступа
+  }
+
+  function adminDeleteHtml() {
+    const entries = type => [...DB[type]].sort((a, b) => b.date - a.date).map(i => `
+      <div class="approved-item">
+        <div class="info"><div class="name">${escapeHtml(i.name)}</div><div class="reason">${escapeHtml(i.reason)}</div></div>
+        <button onclick="removeApproved('${type}', '${i.id}')">Удалить</button>
+      </div>`).join('') || '<div class="empty-admin">Пусто</div>';
+    const revs = [...DB.reviews].sort((a, b) => b.date - a.date).map(r => `
+      <div class="approved-item">
+        <div class="info"><div class="name">${escapeHtml(r.playerName)} ${renderStars(r.rating)}</div><div class="reason">${escapeHtml(r.text)}</div></div>
+        <button onclick="removeReview('${r.id}')">Удалить</button>
+      </div>`).join('') || '<div class="empty-admin">Пусто</div>';
+    return `<h3 class="sub-h">Доска почёта</h3>${entries('honor')}<h3 class="sub-h">Доска позора</h3>${entries('shame')}<h3 class="sub-h">Отзывы</h3>${revs}`;
+  }
+  async function removeApproved(type, id) {
+    if (!hasRole('admin')) return;
+    const e = (DB[type] || []).find(x => x.id === id);
+    const reason = await askConfirm({ title: 'Удалить запись?', text: `Запись будет убрана с доски ${type === 'honor' ? 'почёта' : 'позора'}. Укажите причину: она попадёт в журнал.`, detail: e && e.name, ok: 'Удалить', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('delete_entry', { p_id: id, p_reason: reason }),
+      { type: 'removed', title: 'Запись удалена', text: `Она убрана с доски ${type === 'honor' ? 'почёта' : 'позора'}.`, detail: e && e.name });
+  }
+  async function removeReview(id) {
+    if (!hasRole('admin')) return;
+    const r = DB.reviews.find(x => x.id === id);
+    const reason = await askConfirm({ title: 'Удалить отзыв?', text: 'Отзыв исчезнет с сайта. Укажите причину: она попадёт в журнал.', detail: r && r.playerName, ok: 'Удалить', reason: true });
+    if (!reason) return;
+    await run(sb.rpc('delete_review', { p_id: id, p_reason: reason }),
+      { type: 'removed', title: 'Отзыв удалён', text: 'Он больше не виден на сайте.', detail: r && r.playerName });
+  }
+
+  // ===== Функции старшего администратора: аккаунты и апелляции =====
+  let userQuery = '', renameId = null;
+  const isBuiltin = u => u.uid === 0 || u.username.toLowerCase() === 'qualitycontrol';   // SenAdmin (технический) и QualityControl (встроенный): не удаляются
+
+  // ===== Чат персонала =====
+  // Читают и пишут модераторы и выше (права проверяет база). Новые сообщения подтягиваются раз в 5 секунд,
+  // пока открыта вкладка «Чат»; в других вкладках раз в 30 секунд, чтобы показать счётчик непрочитанных.
+  const chat = { msgs: [], lastId: 0, unread: 0, timer: null, ready: false, busy: false, draft: '', n: 0 };
+  const mapChat = m => ({ id: m.id, authorId: m.author_id, author: m.author_name || '—', role: m.author_role, text: m.body, date: Date.parse(m.created_at) });
+
+  function chatHtml() {
+    return `<p class="panel-note">Чат виден только персоналу. Свои сообщения можно удалить, чужие удаляют администраторы.</p>
+      <div class="ticket-log chat-log" id="chatLog"></div>
+      <div class="ticket-reply"><textarea id="chatText" maxlength="1000" placeholder="Сообщение (Enter — отправить, Shift+Enter — новая строка)"></textarea><button type="button" onclick="sendChat()">Отправить</button></div>`;
+  }
+
+  function updateChatBadge() {
+    const b = document.querySelector('#staffNav [data-sub="chat"]');
+    if (b) b.textContent = 'Чат' + (chat.unread ? ' (' + chat.unread + ')' : '');
+    const t = document.querySelector('.nav-trigger');
+    if (t) t.classList.toggle('has-unread', chat.unread > 0 && staffSub !== 'chat');
+  }
+
+  function renderChat(restoreDraft) {
+    const log = document.getElementById('chatLog');
+    if (!log) return;
+    const me = currentUser(), isAdmin = hasRole('admin');
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60, keep = log.scrollTop;
+    log.innerHTML = chat.msgs.map(m => {
+      const mine = !!me && m.authorId === me.id;
+      const del = mine || isAdmin ? ` <button type="button" class="chat-del" title="Удалить" onclick="deleteChat(${Number(m.id)})">×</button>` : '';
+      return `<div class="tmsg ${mine ? 'mine' : ''}"><div class="who"><span>${escapeHtml(m.author)}${roleIconOf(m.authorId)}${ROLES[m.role] ? ', ' + ROLES[m.role] : ''}</span><span>${formatDate(m.date)}${del}</span></div><div class="txt">${escapeHtml(m.text)}</div></div>`;
+    }).join('') || '<div class="ticket-closed">Сообщений пока нет. Напишите первым.</div>';
+    log.scrollTop = nearBottom || restoreDraft ? log.scrollHeight : keep;
+    if (restoreDraft) { const t = document.getElementById('chatText'); if (t) t.value = chat.draft; }
+  }
+
+  // full = перечитать последние 100 сообщений (так подхватываются и удалённые), иначе только новые
+  async function loadChat(full) {
+    if (chat.busy || !hasRole('moderator')) return;
+    chat.busy = true;
+    try {
+      const reload = full || !chat.ready;
+      const q = sb.from('staff_chat').select('*');
+      const { data, error } = reload
+        ? await q.order('id', { ascending: false }).limit(100)
+        : await q.gt('id', chat.lastId).order('id', { ascending: true }).limit(200);
+      if (error || !data) return;
+      const rows = (reload ? data.slice().reverse() : data).map(mapChat);
+      const me = currentUser(), mineId = me && me.id;
+      if (reload) {
+        if (chat.ready && staffSub !== 'chat') {
+          const known = new Set(chat.msgs.map(m => m.id));
+          chat.unread += rows.filter(m => !known.has(m.id) && m.authorId !== mineId).length;
+        }
+        chat.msgs = rows;
+      } else if (rows.length) {
+        if (staffSub !== 'chat') chat.unread += rows.filter(m => m.authorId !== mineId).length;
+        chat.msgs = chat.msgs.concat(rows).slice(-300);
+      }
+      if (chat.msgs.length) chat.lastId = chat.msgs[chat.msgs.length - 1].id;
+      chat.ready = true;
+      if (staffSub === 'chat') renderChat(); else updateChatBadge();
+    } finally { chat.busy = false; }
+  }
+
+  function ensureChatPolling() {
+    if (chat.timer) return;
+    chat.timer = setInterval(() => {
+      if (document.hidden || !hasRole('moderator')) return;
+      chat.n++;
+      if (staffSub === 'chat') loadChat(chat.n % 12 === 0);
+      else if (chat.n % 6 === 0) loadChat(false);
+    }, 5000);
+    loadChat(true);
+  }
+
+  async function sendChat() {
+    const t = document.getElementById('chatText');
+    const body = t ? t.value.trim() : '';
+    if (!body) return;
+    t.disabled = true;
+    const { error } = await sb.from('staff_chat').insert({ body });
+    t.disabled = false;
+    if (error) { showResult({ type: 'error', title: 'Сообщение не отправлено', text: error.message }); return; }
+    t.value = ''; chat.draft = '';
+    await loadChat(false);
+    t.focus();
+  }
+
+  async function deleteChat(id) {
+    if (!await askConfirm({ title: 'Удалить сообщение?', text: 'Сообщение исчезнет из чата у всех.', ok: 'Удалить', cancel: 'Отмена', danger: true })) return;
+    const { error } = await sb.rpc('delete_chat_message', { p_id: id });
+    if (error) { showResult({ type: 'error', title: 'Не удалось удалить', text: error.message }); return; }
+    chat.msgs = chat.msgs.filter(m => m.id !== id);
+    renderChat();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.target && e.target.id === 'chatText' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'chatText') chat.draft = e.target.value; });
+
+  function staffSections() {
+    const waiting = DB.pending.length + DB.pendingReviews.length;
+    const open = DB.appeals.filter(a => a.status === 'new').length;
+    const supOpen = supportStaffList().filter(t => t.status === 'open').length;
+    const verifs = (DB.verifReqs || []).filter(r => r.status === 'pending').length;
+    const edits = hasRole('senior_admin') ? DB.editReqs.filter(r => r.status === 'pending').length : 0;
+    return [
+      ['queue', 'Заявки' + (waiting ? ' (' + waiting + ')' : ''), 'moderator'],
+      ['editor', 'Редактор тейков' + (edits ? ' (' + edits + ')' : ''), 'moderator'],
+      ['verify', 'Верификация' + (verifs ? ' (' + verifs + ')' : ''), 'moderator'],
+      ['support', 'Поддержка' + (supOpen ? ' (' + supOpen + ')' : ''), 'moderator'],
+      ['chat', 'Чат' + (chat.unread ? ' (' + chat.unread + ')' : ''), 'moderator'],
+      ['accounts', 'Аккаунты', 'admin'],
+      ['delete', 'Удаление', 'admin'],
+      ['appeals', 'Апелляции' + (open ? ' (' + open + ')' : ''), 'senior_admin'],
+      ['stats', 'Статистика', 'admin'],
+      ['backup', 'Резервная копия', 'senior_admin'],
+      ['audit', 'Журнал', 'moderator']
+    ].filter(s => isQC() ? ['support', 'appeals', 'audit'].includes(s[0]) : hasRole(s[2]));
+  }
+  // ===== Редактор тейков (доска позора) =====
+  let editQuery = '', editingId = null;
+  const editReqState = { pending: r => r.status === 'pending' };
+  function editorHtml() {
+    const sa = hasRole('senior_admin');
+    const pend = DB.editReqs.filter(editReqState.pending).sort((a, b) => a.date - b.date);
+    const reqs = pend.map(r => `
+      <div class="request ${r.label.startsWith('Почёт') ? 'honor' : 'shame'}">
+        <div class="request-header"><span class="badge ${r.label.startsWith('Почёт') ? 'honor' : 'shame'}">Правка: ${r.label.startsWith('Почёт') ? 'почёт' : 'позор'}</span><span class="request-date">${formatDate(r.date)}</span></div>
+        <div class="request-name">${escapeHtml(r.oldName)}${r.oldName !== r.newName ? ' → ' + escapeHtml(r.newName) : ''}</div>
+        <div class="request-reason">${r.oldReason !== r.newReason ? escapeHtml(r.oldReason) + '<br>→ ' + escapeHtml(r.newReason) : escapeHtml(r.newReason)}</div>
+        ${r.newKind ? `<div class="request-reason"><b>Перенос на доску ${r.newKind === 'honor' ? 'почёта' : 'позора'}</b></div>` : ''}
+        <div class="request-author">Предложил: ${escapeHtml(r.author)}</div>
+        ${sa ? `<div class="request-actions">
+          <button class="btn-approve" onclick="resolveEdit('${r.id}', true)">Подтвердить</button>
+          <button class="btn-reject" onclick="resolveEdit('${r.id}', false)">Отклонить</button></div>` : ''}
+      </div>`).join('');
+    const note = sa ? 'Ваши правки применяются сразу. Правки администраторов и модераторов ждут вашего подтверждения.'
+      : 'Ваши правки не применяются сразу: их подтверждает старший администратор.';
+    return `<p class="panel-note">${note}</p>
+      <h3 class="sub-h">Заявки на правку (${pend.length})</h3>${reqs || '<div class="empty-admin">Заявок нет</div>'}
+      <h3 class="sub-h">Записи на досках</h3>
+      <input class="user-search" placeholder="Поиск по нику или описанию..." oninput="editQuery = this.value; renderEditList()">
+      <div id="editList"></div>`;
+  }
+  function renderEditList() {
+    const el = document.getElementById('editList');
+    if (!el) return;
+    const q = editQuery.trim().toLowerCase();
+    const pendIds = new Set(DB.editReqs.filter(editReqState.pending).map(r => r.entryId));
+    const items = [...DB.honor, ...DB.shame].filter(i => !q || (i.name + ' ' + i.reason).toLowerCase().includes(q)).sort((a, b) => b.date - a.date);
+    el.innerHTML = items.map(i => editingId === i.id ? `
+      <div class="approved-item"><div class="info" style="width:100%">
+        <input id="editName" maxlength="40" value="${escapeAttr(i.name)}" style="width:100%;margin-bottom:8px">
+        <textarea id="editReason" maxlength="150" style="width:100%">${escapeHtml(i.reason)}</textarea>
+        <div class="request-actions">
+          <button class="btn-approve" onclick="saveTakeEdit('${i.id}')">${hasRole('senior_admin') ? 'Сохранить' : 'Отправить на подтверждение'}</button>
+          <button class="btn-cancel" onclick="editingId = null; renderEditList()">Отмена</button>
+        </div></div></div>` : `
+      <div class="approved-item">
+        <div class="info"><div class="name">${escapeHtml(i.name)} <span class="badge ${i.type}">${i.type === 'honor' ? 'Почёт' : 'Позор'}</span></div><div class="reason">${escapeHtml(i.reason)}</div>${proofHtml(i.proof)}${staffAuthorHtml(i)}${i.aliases && i.aliases.length ? `<div class="reason">Также известен/известна как: ${i.aliases.map(escapeHtml).join(', ')}</div>` : ''}</div>
+        ${pendIds.has(i.id) ? '<span class="muted">ждёт подтверждения</span>' : `<span style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="editingId = '${i.id}'; renderEditList()">Изменить</button><button onclick="moveTake('${i.id}', '${i.type === 'shame' ? 'honor' : 'shame'}')">${i.type === 'shame' ? 'На доску почёта' : 'На доску позора'}</button></span>`}
+      </div>`).join('') || '<div class="empty-admin">Ничего не найдено</div>';
+  }
+  async function saveTakeEdit(id) {
+    if (!hasRole('moderator')) return;
+    const name = document.getElementById('editName').value, reason = document.getElementById('editReason').value;
+    const { data, error } = await sb.rpc('edit_entry', { p_entry: id, p_name: name, p_reason: reason });
+    if (error) { showResult({ type: 'error', title: 'Не удалось изменить запись', text: error.message }); return; }
+    editingId = null;
+    await syncDB(true);
+    showResult(data === 'applied'
+      ? { title: 'Запись изменена', text: 'Изменения уже видны на доске.', detail: name }
+      : { title: 'Заявка отправлена', text: 'Правка вступит в силу после подтверждения старшим администратором.', detail: name });
+  }
+  async function moveTake(id, to) {
+    if (!hasRole('moderator')) return;
+    const e = [...DB.honor, ...DB.shame].find(x => x.id === id), sa = hasRole('senior_admin');
+    const board = to === 'honor' ? 'почёта' : 'позора';
+    if (!await askConfirm({ danger: false, title: 'Перенести на доску ' + board + '?',
+      text: sa ? 'Запись сразу окажется на другой доске.' : 'Перенос отправится на подтверждение старшему администратору.',
+      detail: e && e.name, ok: sa ? 'Перенести' : 'Отправить' })) return;
+    const { data, error } = await sb.rpc('move_entry', { p_entry: id, p_to: to });
+    if (error) { showResult({ type: 'error', title: 'Не удалось перенести запись', text: error.message }); return; }
+    await syncDB(true);
+    showResult(data === 'applied'
+      ? { title: 'Запись перенесена', text: 'Теперь она на доске ' + board + '.', detail: e && e.name }
+      : { title: 'Заявка отправлена', text: 'Перенос вступит в силу после подтверждения старшим администратором.', detail: e && e.name });
+  }
+  async function resolveEdit(id, accept) {
+    if (!hasRole('senior_admin')) return;
+    const r = DB.editReqs.find(x => x.id === id);
+    let reason = null;
+    if (!accept) {
+      reason = await askConfirm({ title: 'Отклонить правку?', text: 'Запись останется без изменений. Укажите причину.', detail: r && r.oldName, ok: 'Отклонить', reason: true });
+      if (!reason) return;
+    }
+    await run(sb.rpc('resolve_entry_edit', { p_request: id, p_accept: accept, p_reason: reason }), accept
+      ? { title: 'Правка применена', text: 'Запись на доске обновлена.', detail: r && r.newName }
+      : { type: 'rejected', title: 'Правка отклонена', text: 'Запись осталась без изменений.', detail: r && r.oldName });
+  }
+
+  // ===== Статистика модерации (по журналу) =====
+  let statsDays = 30, statsRows = null, statsError = '';
+  async function loadStats() {
+    statsRows = null; statsError = '';
+    if (staffSub === 'stats') renderStaff();
+    const from = statsDays ? new Date(Date.now() - statsDays * 864e5).toISOString() : null;
+    const { data, error } = await sb.rpc('moderation_stats', { p_from: from, p_to: null });
+    if (error) statsError = error.message; else statsRows = data || [];
+    if (staffSub === 'stats') renderStaff();
+  }
+  function setStatsDays(v) { statsDays = Number(v); loadStats(); }
+  function statsHtml() {
+    const opts = [[7, 'Последние 7 дней'], [30, 'Последние 30 дней'], [90, 'Последние 90 дней'], [0, 'За всё время']]
+      .map(o => `<option value="${o[0]}" ${o[0] === statsDays ? 'selected' : ''}>${o[1]}</option>`).join('');
+    let body;
+    if (statsError) body = `<div class="auth-error">${escapeHtml(statsError)}</div>`;
+    else if (statsRows === null) body = '<div class="empty-admin">Загрузка…</div>';
+    else if (!statsRows.length) body = '<div class="empty-admin">За этот период действий нет</div>';
+    else {
+      const cell = 'style="text-align:right;padding:8px 10px;font-variant-numeric:tabular-nums"';
+      const pair = (a, b) => `${a} / ${b}`;
+      body = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.9375rem">
+        <thead><tr style="color:var(--ink-3);font-size:0.8125rem;border-bottom:1px solid var(--line-strong)">
+          <th style="text-align:left;padding:8px 10px">Кто</th><th ${cell}>Тейки<br>одобр. / откл.</th><th ${cell}>Отзывы<br>одобр. / откл.</th>
+          <th ${cell}>Апелляции<br>удовл. / откл.</th><th ${cell}>Правки и переносы</th><th ${cell}>Удаления</th><th ${cell}>Всего</th></tr></thead>
+        <tbody>${statsRows.map(r => `<tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:8px 10px;font-weight:600">${escapeHtml(r.actor_name || '—')}</td>
+          <td ${cell}>${pair(r.takes_approved, r.takes_rejected)}</td><td ${cell}>${pair(r.reviews_approved, r.reviews_rejected)}</td>
+          <td ${cell}>${pair(r.appeals_accepted, r.appeals_rejected)}</td><td ${cell}>${r.edits}</td><td ${cell}>${r.deletions}</td>
+          <td ${cell}><b>${r.total}</b></td></tr>`).join('')}</tbody></table></div>`;
+    }
+    return `<p class="panel-note">Сколько действий выполнил каждый модератор. Данные берутся из журнала.</p>
+      <select onchange="setStatsDays(this.value)" aria-label="Период" style="margin-bottom:12px">${opts}</select>${body}`;
+  }
+
+  // ===== Уведомления =====
+  const unreadNotifs = () => (DB.notifs || []).filter(n => !n.read).length;
+  let revealed = {}, freshIds = new Set();
+  function renderNotifications() {
+    const me = currentUser();
+    if (!me) return;
+    const pend = [
+      ...DB.pending.filter(e => e.authorId === me.id).map(e => ({ t: (e.type === 'honor' ? 'Почёт: ' : 'Позор: ') + e.name, d: e.reason })),
+      ...DB.pendingReviews.filter(r => r.authorId === me.id).map(r => ({ t: 'Отзыв о ' + r.playerName, d: r.text }))
+    ];
+    const rows = (DB.notifs || []).map(n => {
+      const code = revealed[n.id];
+      const fresh = freshIds.has(n.id) || !n.read;
+      const secret = code
+        ? `<div class="code-reveal"><code>${escapeHtml(code)}</code><button type="button" class="btn-edit" onclick="copyCode('${n.id}', this)">Копировать</button><div class="muted" style="font-size:0.75rem">Код показывается один раз: сохраните его сейчас.</div></div>`
+        : (n.hasSecret ? `<button type="button" class="btn-submit btn-reveal" style="margin-top:6px" onclick="revealCode('${n.id}')">Показать код</button>` : '');
+      return `<div class="approved-item"><div class="info">
+        <div class="name">${escapeHtml(n.title)}${fresh ? ' <span class="badge role-moderator">новое</span>' : ''}</div>
+        ${n.body ? `<div class="reason">${escapeHtml(n.body).replace(/\n/g, '<br>')}</div>` : ''}${secret}
+        <div class="reason">${formatDate(n.date)}</div></div></div>`;
+    }).join('');
+    document.getElementById('myTakesBody').innerHTML =
+      `<h4 class="sub-h">Ждут проверки (${pend.length})</h4>` +
+      (pend.map(p => `<div class="approved-item"><div class="info"><div class="name">${escapeHtml(p.t)}</div><div class="reason">${escapeHtml(p.d || '')}</div></div></div>`).join('') || '<div class="empty-admin">Нет заявок в очереди</div>') +
+      `<h4 class="sub-h">Уведомления</h4>` + (rows || '<div class="empty-admin">Пока нет уведомлений</div>');
+  }
+  async function openNotifications() {
+    const me = currentUser();
+    if (!me) { openAuth('login'); return; }
+    revealed = {};
+    freshIds = new Set((DB.notifs || []).filter(n => !n.read).map(n => n.id));
+    renderNotifications();
+    openModal('myTakesModal');
+    if ((DB.notifs || []).some(n => !n.read && !n.hasSecret)) { await sb.rpc('mark_notifications_read'); await syncDB(true); renderNotifications(); }
+  }
+  function closeNotifications() { revealed = {}; freshIds = new Set(); closeModal('myTakesModal'); }
+  async function revealCode(id) {
+    const r = await sb.rpc('reveal_notification_secret', { p_id: id });
+    if (r.error) { showResult({ type: 'error', title: 'Не удалось показать код', text: r.error.message }); await syncDB(true); renderNotifications(); return; }
+    revealed[id] = r.data;
+    await syncDB(true);
+    renderNotifications();
+  }
+  async function copyCode(id, btn) {
+    const code = revealed[id];
+    if (!code) return;
+    try { await navigator.clipboard.writeText(code); btn.textContent = 'Скопировано'; }
+    catch (e) {
+      const range = document.createRange(), sel = getSelection();
+      range.selectNodeContents(btn.previousElementSibling); sel.removeAllRanges(); sel.addRange(range);
+      btn.textContent = 'Выделено: Ctrl+C';
+    }
+  }
+
+  // ===== Резервная копия =====
+  function backupHtml() {
+    return `<p class="panel-note">Выгрузка данных сайта в один файл (JSON): доски, отзывы, реакции, аккаунты (без почт и паролей), журнал, апелляции, запреты и заявки на правку. Храните файл в надёжном месте.</p>
+      <button class="btn-primary" id="backupBtn" onclick="downloadBackup()">Скачать резервную копию</button>
+      <p class="panel-note" style="margin-top:16px">Файл не заменяет автоматические копии базы. Проверьте в Supabase: Database → Backups, включены ли они на вашем тарифе.</p>`;
+  }
+  async function downloadBackup() {
+    if (!hasRole('senior_admin')) return;
+    const btn = document.getElementById('backupBtn');
+    btn.disabled = true; btn.textContent = 'Выгрузка…';
+    const names = ['profiles', 'entries', 'reviews', 'reactions', 'takes_bans', 'audit_log', 'appeals', 'appeal_messages', 'entry_edit_requests'];
+    const out = { exportedAt: new Date().toISOString(), tables: {}, errors: {} };
+    for (const t of names) {
+      let all = [], from = 0;
+      for (;;) {
+        const { data, error } = await sb.from(t).select('*').range(from, from + 999);
+        if (error) { out.errors[t] = error.message; break; }
+        all = all.concat(data);
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      out.tables[t] = all;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = 'shinriboards-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    btn.disabled = false; btn.textContent = 'Скачать резервную копию';
+    const bad = Object.keys(out.errors);
+    showResult(bad.length
+      ? { type: 'error', title: 'Копия создана с ошибками', text: 'Не удалось выгрузить: ' + bad.join(', ') }
+      : { title: 'Копия скачана', text: 'Файл сохранён на устройство.' });
+  }
+
+  // Безопасная вставка значения в атрибут HTML (escapeHtml кавычки не экранирует)
+  function escapeAttr(t) { return escapeHtml(String(t)).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  // Поле «Доказательство»: ссылка (только http/https) или обычный текст
+  function proofHtml(p) {
+    if (!p) return '';
+    const body = /^https?:\/\/\S+$/i.test(p)
+      ? `<a href="${escapeAttr(p)}" target="_blank" rel="noopener noreferrer nofollow">${escapeHtml(p.length > 60 ? p.slice(0, 57) + '…' : p)}</a>`
+      : escapeHtml(p);
+    return `<div class="entry-proof" style="margin-top:4px;font-size:0.8125rem;color:var(--ink-3)">Доказательство: ${body}</div>`;
+  }
+
+  // Подпись автора: на сайте только у «не анонимных» записей; модераторы видят подачу всегда
+  function publicAuthorHtml(e) {
+    if (!e || e.anonymous !== false || !e.gameNick) return '';
+    return `<div class="entry-author" style="margin-top:4px;font-size:0.8125rem;color:var(--ink-3)">Автор: ${escapeHtml(e.gameNick)}${VCHECK} · UID ${escapeHtml(e.gameUid)}</div>`;
+  }
+  function staffAuthorHtml(e) {
+    if (!e) return '';
+    const how = e.anonymous === false
+      ? `подано открыто: ${escapeHtml(e.gameNick)}, UID ${escapeHtml(e.gameUid)}`
+      : 'подано анонимно';
+    return `<div class="request-author">Подача: ${how}</div>`;
+  }
+  function updateSuggestAnon() {
+    const open = document.getElementById('suggestAnon').value === 'open';
+    const ok = !!(myVerif && myVerif.verified);
+    document.getElementById('suggestOpenRow').classList.toggle('hidden', !open);
+    document.getElementById('suggestVerifBtn').classList.toggle('hidden', ok);
+    document.getElementById('suggestVerifInfo').innerHTML = ok
+      ? `Запись будет подписана: <b>${escapeHtml(myVerif.nick)}</b>${VCHECK} · UID ${escapeHtml(myVerif.uid)}. Эти данные увидят все.`
+      : 'Не анонимно можно подавать только с подтверждённым аккаунтом. Пройдите верификацию в настройках: нужен игровой ник, UID и ссылка на доказательство.';
+    document.getElementById('suggestAnonHint').textContent = open ? '' : 'Ваше имя не показывается на сайте. Модераторы видят автора заявки.';
+  }
+  async function refreshVerif() {
+    if (!sb || !currentUser()) { myVerif = null; return; }
+    const r = await sb.rpc('my_verification');
+    myVerif = r.error ? null : r.data;
+    updateSuggestAnon();
+  }
+  document.getElementById('suggestAnon').addEventListener('change', updateSuggestAnon);
+
+  function setStaffSub(sub) { staffSub = sub; if (sub === 'chat') chat.unread = 0; renderStaff(); if (sub === 'audit') loadAudit(); if (sub === 'stats') loadStats(); if (sub === 'chat') loadChat(true); }
+  function accountsHtml() {
+    const sa = hasRole('senior_admin');
+    const note = sa ? `Вы можете назначать администраторов и модераторов. База аккаунтов: ${DB.users.length}. UID выдаются по порядку и после удаления не переиспользуются. Встроенные аккаунты (UID 0 и 1) удалить нельзя.` : 'Вы можете назначать и снимать модераторов.';
+    return `<p class="panel-note">${note}</p>
+      <input class="user-search" placeholder="Поиск по имени или UID..." oninput="userQuery = this.value; renderUserList()">
+      <div id="userList"></div>`;
+  }
+  // Значки ролей: у тестера и модератора есть, у администраторов нет (служебные аккаунты)
+  const VCHECK = '<span class="vcheck" role="img" title="Подтверждённый аккаунт: ник и UID проверены" aria-label="Подтверждённый аккаунт">✓</span>';
+  const ROLE_ICONS = { tester: 1, moderator: 1, qc: 1 };
+  function roleIcon(role) {
+    return ROLE_ICONS[role] ? `<span class="role-icon role-icon-${role}" role="img" title="${ROLES[role]}" aria-label="${ROLES[role]}"></span>` : '';
+  }
+  const BADGES = { legacy: 'Legacy', former_team: 'Бывший участник команды проекта' };
+  const userIcons = u => (u.verified ? VCHECK : '') + roleIcon(u.role) + (u.badges || []).filter(b => BADGES[b]).map(b => `<span class="role-icon role-icon-${b}" role="img" title="${BADGES[b]}" aria-label="${BADGES[b]}"></span>`).join('');
+  function roleIconOf(userId) {
+    const u = DB.users.find(x => x.id === userId);
+    return u ? userIcons(u) : '';
+  }
+  async function toggleBadge(id, badge) {
+    if (!hasRole('senior_admin')) return;
+    const u = DB.users.find(x => x.id === id);
+    if (!u) return;
+    const on = !(u.badges || []).includes(badge);
+    await run(sb.rpc('set_badge', { p_target: id, p_badge: badge, p_on: on }), { title: on ? 'Значок выдан' : 'Значок снят', text: BADGES[badge], detail: u.username });
+  }
+
+  // Боковое меню разделов панели: выезжает из левого угла, закрывается по клику вне меню и по Esc
+  function toggleStaffNav(open) {
+    const nav = document.getElementById('staffNav'), ov = document.getElementById('staffNavOverlay');
+    if (!nav) return;
+    nav.classList.toggle('open', !!open);
+    ov.classList.toggle('open', !!open);
+  }
+  function renderStaffNav(tabs, me) {
+    let nav = document.getElementById('staffNav');
+    if (!nav) {
+      document.body.insertAdjacentHTML('beforeend', '<div class="staff-nav-overlay" id="staffNavOverlay" onclick="toggleStaffNav(false)"></div><nav class="staff-nav" id="staffNav" aria-label="Разделы панели"></nav>');
+      nav = document.getElementById('staffNav');
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleStaffNav(false); });
+    }
+    nav.innerHTML = '<div class="staff-nav-head"><span>Разделы</span><button type="button" onclick="toggleStaffNav(false)" aria-label="Закрыть">×</button></div>'
+      + tabs.map(s => `<button type="button" class="staff-nav-item ${s[0] === staffSub ? 'active' : ''}" data-sub="${s[0]}" onclick="setStaffSub('${s[0]}'); toggleStaffNav(false)">${s[1]}</button>`).join('')
+      + `<div class="staff-nav-foot">${escapeHtml(me.username)}${userIcons(me)}, ${ROLES[me.role]}</div>`;
+  }
+
+  function renderStaff() {
+    const el = document.getElementById('view-staff'), me = currentUser();
+    if (!me || !inPanel()) { el.innerHTML = ''; toggleStaffNav(false); return; }
+    const tabs = staffSections();
+    if (!tabs.some(s => s[0] === staffSub)) staffSub = tabs[0][0];
+    ensureChatPolling();
+    const body = { queue: queueHtml, editor: editorHtml, verify: verifyHtml, support: supportHtml, accounts: accountsHtml, delete: adminDeleteHtml, appeals: appealsHtml, audit: auditToolsHtml, stats: statsHtml, backup: backupHtml, chat: chatHtml }[staffSub]();
+    el.innerHTML = `<h2 class="section-title">Панель управления <span class="section-aside">${ROLES[me.role]}</span></h2>
+      <button type="button" class="nav-trigger ${chat.unread && staffSub !== 'chat' ? 'has-unread' : ''}" onclick="toggleStaffNav(true)" aria-label="Открыть меню разделов"><span class="burger"></span><span>${tabs.find(s => s[0] === staffSub)[1]}</span></button>` + body;
+    renderStaffNav(tabs, me);
+    if (staffSub === 'editor') { el.querySelector('.user-search').value = editQuery; renderEditList(); }
+    if (staffSub === 'accounts') { el.querySelector('.user-search').value = userQuery; renderUserList(); }
+    if (staffSub === 'audit') fillAudit(el);
+    if (staffSub === 'chat') renderChat(true);
+  }
+
+  // Апелляции: сначала нерассмотренные, затем по дате
+  function appealsHtml() {
+    const entryById = id => DB.honor.concat(DB.shame).find(e => e.id === id);
+    const list = [...DB.appeals].sort((a, b) => (a.status === 'new' ? 0 : 1) - (b.status === 'new' ? 0 : 1) || b.date - a.date);
+    if (!list.length) return '<div class="empty-admin">Апелляций пока нет</div>';
+    return list.map(a => {
+      const e = a.entryId && entryById(a.entryId);
+      const done = a.status === 'new' ? '' : `<span class="badge ${a.status === 'accepted' ? 'honor' : 'shame'}">${a.status === 'accepted' ? 'удовлетворена' : 'отклонена'}</span>`;
+      return `<div class="request">
+        <div class="request-header"><span class="badge role-moderator">Апелляция</span>${done}<span class="request-date">${formatDate(a.date)}</span></div>
+        <div class="request-name">${escapeHtml(a.label || 'Запись удалена')}</div>
+        <div class="request-reason">${escapeHtml(a.text)}</div>
+        <div class="request-author">Подал(а): ${escapeHtml(a.author || '—')}${e ? `<br>Причина записи: «${escapeHtml(e.reason)}»${e.author ? ' (автор: ' + escapeHtml(e.author) + ')' : ''}` : ''}${a.resolvedBy ? `<br>Решил(а): ${escapeHtml(a.resolvedBy)}` : ''}</div>
+        ${isQC() ? '' : `<div class="request-actions"><button class="btn-view" onclick="openTicket('${a.id}')">Открыть тикет</button></div>`}
+        ${a.status === 'new' && !isQC() ? `<div class="request-actions spaced">
+          <button class="btn-approve" onclick="resolveAppeal('${a.id}', true)">Удовлетворить (убрать с доски)</button>
+          <button class="btn-reject" onclick="resolveAppeal('${a.id}', false)">Отклонить</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  }
+  async function resolveAppeal(id, accept) {
+    if (!hasRole('senior_admin')) return;
+    const a = DB.appeals.find(x => x.id === id);
+    if (!await askConfirm(accept
+      ? { danger: false, title: 'Удовлетворить апелляцию?', text: 'Запись будет убрана с доски.', detail: a && a.label, ok: 'Удовлетворить' }
+      : { danger: false, title: 'Отклонить апелляцию?', text: 'Запись останется на доске.', detail: a && a.label, ok: 'Отклонить' })) return;
+    await run(sb.rpc('resolve_appeal', { p_appeal: id, p_accept: accept }), accept
+      ? { title: 'Апелляция удовлетворена', text: 'Запись убрана с доски.', detail: a && a.label }
+      : { type: 'rejected', title: 'Апелляция отклонена', text: 'Запись остаётся на доске.', detail: a && a.label });
+  }
+  function openRename(id) {
+    if (!hasRole('senior_admin')) return;
+    const u = DB.users.find(x => x.id === id);
+    if (!u) return;
+    renameId = id;
+    document.getElementById('renameForm').reset();
+    document.getElementById('renameTitle').textContent = `Переименовать «${u.username}» (UID ${u.uid})`;
+    document.getElementById('renameUser').value = u.username;
+    document.getElementById('renameError').textContent = '';
+    openModal('renameModal');
+  }
+  document.getElementById('renameForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!hasRole('senior_admin')) return;
+    const name = document.getElementById('renameUser').value.trim();
+    const ve = validName(name);
+    if (ve) { document.getElementById('renameError').textContent = ve; return; }
+    const was = DB.users.find(x => x.id === renameId);
+    const { error } = await sb.rpc('rename_user', { p_target: renameId, p_name: name });
+    if (error) { document.getElementById('renameError').textContent = error.message; return; }
+    closeModal('renameModal');
+    await syncDB(true);
+    showResult({ title: 'Аккаунт переименован', text: was ? `«${was.username}» теперь называется «${name}».` : `Новое имя: «${name}».` });
+  });
+
+  // ===== ВХОД ПО КОДУ ДОСТУПА И ВЫДАЧА КОДОВ =====
+  // Вход на staff.html: код проверяет серверная функция staff-login и выдаёт сессию сотрудника.
+  const STAFF_CODE_FORM = `<form onsubmit="staffCodeLogin(event)">
+    <input type="text" id="staffUser" class="code-input" placeholder="Логин" aria-label="Логин" autocomplete="username" maxlength="20" required>
+    <input type="password" id="staffCode" class="code-input" placeholder="Код доступа" aria-label="Код доступа" autocomplete="off" minlength="10" maxlength="64" required>
+    <div class="auth-error" id="staffCodeErr"></div>
+    <button type="submit" class="btn-submit" id="staffCodeBtn">Войти</button>
+  </form>`;
+  async function staffCodeLogin(e) {
+    e.preventDefault();
+    const usr = document.getElementById('staffUser'), inp = document.getElementById('staffCode'), btn = document.getElementById('staffCodeBtn'), err = document.getElementById('staffCodeErr');
+    err.textContent = '';
+    if (!usr.value.trim()) { err.textContent = 'Введите логин'; return; }
+    if (inp.value.length < 10) { err.textContent = 'Код — минимум 10 символов'; return; }
+    if (!sb) { err.textContent = 'База данных недоступна'; return; }
+    btn.disabled = true;
+    try {
+      const { data, error } = await sb.functions.invoke('staff-login', { body: { username: usr.value.trim(), code: inp.value } });
+      if (error) {
+        const st = error.context && error.context.status;
+        let m = st ? `Функция staff-login ответила ошибкой ${st}.` : 'Не удалось связаться с функцией staff-login: она не создана, не выложена или запрос заблокирован браузером.';
+        try { const b = await error.context.json(); m = b.error || b.message || m; } catch (x) {}
+        if (st === 404) m = 'Функция staff-login не найдена: создайте её в Supabase → Edge Functions именно под таким именем.';
+        else if (st === 401 && /jwt/i.test(m)) m = 'У функции staff-login включён «Verify JWT»: выключите его в настройках функции и выложите её заново.';
+        err.textContent = m;
+        return;
+      }
+      let r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'magiclink' });
+      if (r.error) r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'email' });
+      if (r.error) { err.textContent = 'Не удалось открыть сессию: ' + r.error.message; return; }
+      inp.value = '';
+    } catch (ex) { err.textContent = 'Ошибка: ' + ex.message; }
+    finally { btn.disabled = false; }
+  }
+
+  const canSetCode = (me, u) => (me.role === 'senior_admin' && RANK[u.role] >= 1) || (me.role === 'admin' && u.role === 'moderator');
+  // Код создаёт сервер случайным и отправляет сотруднику в уведомления: тот, кто выдаёт, кода не видит.
+  async function openStaffCode(id) {
+    const me = currentUser(), u = DB.users.find(x => x.id === id);
+    if (!me || !u || !canSetCode(me, u)) return;
+    if (!await askConfirm({ danger: false, title: 'Выдать новый код доступа?', text: 'Код создаётся случайно и отправляется сотруднику в уведомления: вы его не увидите. Прежний код перестанет работать.', detail: u.username, ok: 'Выдать код' })) return;
+    const { error } = await sb.rpc('issue_staff_code', { p_target: id });
+    if (error) { showResult({ type: 'error', title: 'Не удалось выдать код', text: error.message }); return; }
+    showResult({ title: 'Код отправлен', text: 'Сотрудник получит его в уведомлении и сможет показать один раз.', detail: u.username });
+  }
+
+  async function deleteAccount(id) {
+    if (!hasRole('senior_admin')) return;
+    const u = DB.users.find(x => x.id === id);
+    if (!u || u.id === authUserId || isBuiltin(u)) { showResult({ type: 'error', title: 'Удалить нельзя', text: 'Этот аккаунт удалить нельзя.' }); return; }
+    if (!await askConfirm({ title: 'Удалить аккаунт?', text: 'Это действие необратимо.', detail: `${u.username} (UID ${u.uid})`, ok: 'Удалить' })) return;
+    await run(sb.rpc('delete_account', { p_target: id }),
+      { type: 'removed', title: 'Аккаунт удалён', text: 'Он удалён без возможности восстановления.', detail: `${u.username} (UID ${u.uid})` });
+  }
+
+  // ===== ДОСКИ =====
+  function plural(n, one, few, many) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    return a > 10 && a < 20 ? many : b > 1 && b < 5 ? few : b === 1 ? one : many;
+  }
+  function renderList(el, data, emptyText) {
+    el.innerHTML = '';
+    if (!data.length) { el.innerHTML = `<div class="empty">${emptyText}</div>`; return; }
+    [...data].sort((a, b) => b.date - a.date).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'entry';
+      div.tabIndex = 0;
+      div.setAttribute('role', 'link');
+      div.onclick = () => openPlayerProfile(item.name);
+      div.onkeydown = e => { if (e.key === 'Enter') openPlayerProfile(item.name); };
+      div.innerHTML = `
+        <div class="entry-name">${escapeHtml(item.name)}${item.technical ? ' <span class="badge role-moderator">техническая</span>' : ''}</div>
+        <div class="entry-reason">${escapeHtml(item.reason)}${proofHtml(item.proof)}${publicAuthorHtml(item)}</div>
+        ${item.aliases && item.aliases.length ? `<div class="entry-aka">Также известен/известна как: ${item.aliases.map(escapeHtml).join(', ')}</div>` : ''}
+        <div class="entry-date">${formatDate(item.date)}</div>
+      `;
+      el.appendChild(div);
+    });
+  }
+  function renderBoards() {
+    renderList(document.getElementById('honorList'), DB.honor, DB.loaded ? 'На доске почёта пока никого нет.' : 'Загрузка…');
+    renderList(document.getElementById('shameList'), DB.shame, DB.loaded ? 'На доске позора пока никого нет.' : 'Загрузка…');
+    [['honorCount', DB.honor], ['shameCount', DB.shame]].forEach(([id, list]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = list.length ? list.length + ' ' + plural(list.length, 'запись', 'записи', 'записей') : '';
+    });
+  }
+
+  // ===== ИГРОКИ =====
+  function renderPlayers() {
+    const grid = document.getElementById('playersGrid');
+    const head = document.querySelector('.players-head');
+    const q = document.getElementById('playerSearch').value.trim().toLowerCase();
+    const sort = document.getElementById('playerSort').value;
+
+    let players = getAllPlayers().filter(p => p.name.toLowerCase().includes(q));
+    players.sort((a, b) => {
+      if (sort === 'rating') return b.avgRating - a.avgRating || b.reviews.length - a.reviews.length;
+      if (sort === 'reviews') return b.reviews.length - a.reviews.length;
+      if (sort === 'name') return a.name.localeCompare(b.name, 'ru');
+      return 0;
+    });
+
+    if (head) head.classList.toggle('hidden', !players.length);
+    if (!players.length) {
+      grid.innerHTML = `<div class="empty">${!DB.loaded ? 'Загрузка…' : q ? 'Никого не найдено.' : 'Игроков пока нет. Они появятся после первой записи на доске или отзыва.'}</div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    players.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'link');
+      row.onclick = () => openPlayerProfile(p.name);
+      row.onkeydown = e => { if (e.key === 'Enter') openPlayerProfile(p.name); };
+      row.innerHTML = `
+        <div class="player-name">${escapeHtml(p.name)}</div>
+        <div class="player-rating">${p.reviews.length
+          ? `${renderStars(p.avgRating)}<span class="rating-num">${p.avgRating.toFixed(1)} (${p.reviews.length})</span>`
+          : '<span class="rating-none">Нет отзывов</span>'}</div>
+      `;
+      grid.appendChild(row);
+    });
+  }
+
+  // ===== РЕАКЦИИ НА ОТЗЫВЫ =====
+  // У каждого пользователя одна реакция на отзыв: повторный клик снимает её, другая реакция заменяет.
+  const REACTIONS = [['heart', 'Нравится'], ['up', 'Согласен'], ['down', 'Не согласен']];
+
+  function reactionBar(r) {
+    const me = currentUser();
+    const all = Object.values(r.reactions || {});
+    const mine = me && r.reactions ? r.reactions[me.id] : null;
+    return `<div class="reactions">${REACTIONS.map(([k, label]) =>
+      `<button class="react ${mine === k ? 'on' : ''}" aria-pressed="${mine === k}" onclick="react('${r.id}', '${k}')">${label} <span>${all.filter(v => v === k).length}</span></button>`
+    ).join('')}</div>`;
+  }
+
+  async function react(reviewId, kind) {
+    const me = currentUser();
+    if (!me) return openAuth('login', 'Войдите, чтобы ставить реакции');
+    const r = DB.reviews.find(x => x.id === reviewId);
+    if (!r || !REACTIONS.some(([k]) => k === kind)) return;
+    const same = r.reactions && r.reactions[me.id] === kind;
+    const q = same
+      ? sb.from('reactions').delete().eq('review_id', reviewId).eq('user_id', me.id)
+      : sb.from('reactions').upsert({ review_id: reviewId, user_id: me.id, kind });
+    const y = window.scrollY;
+    await run(q);
+    window.scrollTo(0, y);
+  }
+
+  // ===== ПРОФИЛЬ =====
+  let currentProfileName = null;
+
+  function openPlayerProfile(name) {
+    currentProfileName = name;
+    const p = getPlayerByName(name);
+    if (!p) return;
+
+    const honorEntries = DB.honor.filter(e => e.name.toLowerCase() === name.toLowerCase());
+    const shameEntries = DB.shame.filter(e => e.name.toLowerCase() === name.toLowerCase());
+    const content = document.getElementById('profileContent');
+
+    let html = `
+      <div class="profile-header">
+        <div class="profile-info">
+          <div class="profile-name">${escapeHtml(p.name)}</div>
+          <div class="profile-rating">${p.reviews.length
+            ? `${renderStars(p.avgRating)}<span class="big-rating">${p.avgRating.toFixed(1)}</span><span class="profile-count">${p.reviews.length} ${plural(p.reviews.length, 'отзыв', 'отзыва', 'отзывов')}</span>`
+            : '<span class="profile-count">Отзывов пока нет</span>'}</div>
+        </div>
+        <div class="profile-actions">
+          <button class="btn-review">Оставить отзыв</button>
+        </div>
+      </div>
+    `;
+
+    if (honorEntries.length || shameEntries.length) {
+      html += `<h2 class="profile-section">Записи на досках</h2><div class="records">`;
+      honorEntries.forEach(e => {
+        html += `<div class="record honor"><span class="record-kind">Почёт</span><span class="record-text">${escapeHtml(e.reason)}</span><span class="record-date">${formatDate(e.date)}</span></div>`;
+      });
+      shameEntries.forEach(e => {
+        html += `<div class="record shame"><span class="record-kind">Позор</span><span class="record-text">${escapeHtml(e.reason)}</span><span class="record-date">${formatDate(e.date)}</span></div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `<h2 class="profile-section">Отзывы (${p.reviews.length})</h2>`;
+    if (!p.reviews.length) {
+      html += `<div class="empty">Отзывов пока нет. Оставьте первый.</div>`;
+    } else {
+      html += `<div class="reviews-list">`;
+      [...p.reviews].sort((a, b) => b.date - a.date).forEach(r => {
+        html += `
+          <div class="review">
+            <div class="review-header">
+              <div>${renderStars(r.rating)}</div>
+              <div class="review-author">${r.author ? escapeHtml(r.author) + roleIconOf(r.authorId) : 'Аноним'}<span class="review-date">${formatDate(r.date)}</span></div>
+            </div>
+            <div class="review-text">${escapeHtml(r.text)}</div>
+            ${reactionBar(r)}
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    content.innerHTML = html;
+    content.querySelector('.btn-review').onclick = () => openReviewModal(p.name);
+    switchView('profile');
+  }
+
+  // ===== МОДАЛКИ =====
+  function openModal(id) { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  function openSuggestModal() {
+    if (!currentUser()) return openAuth('login', 'Войдите, чтобы предложить запись');
+    if (guardBan()) return;
+    document.getElementById('suggestForm').reset();
+    updateSuggestAnon();
+    refreshVerif();
+    openModal('suggestModal');
+  }
+
+  document.getElementById('suggestForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const type = document.getElementById('suggestType').value;
+    const name = document.getElementById('suggestName').value.trim();
+    const reason = document.getElementById('suggestReason').value.trim();
+    const proof = document.getElementById('suggestProof').value.trim();
+    const me = currentUser();
+    if (!me) return openAuth('login');
+    if (!name || !reason) return;
+    const open = document.getElementById('suggestAnon').value === 'open';
+    if (open && !(myVerif && myVerif.verified)) { showResult({ type: 'error', title: 'Нужна верификация', text: 'Не анонимно можно подавать только с подтверждённым аккаунтом. Пройдите верификацию в настройках.' }); return; }
+    const { data, error } = await sb.from('entries').insert({ kind: type === 'shame' ? 'shame' : 'honor', name, reason, proof: proof || null, anonymous: !open, author_id: me.id, status: 'pending' }).select('status');
+    if (error) { showResult({ type: 'error', title: 'Заявка не отправлена', text: error.message }); return; }
+    closeModal('suggestModal');
+    e.target.reset();
+    await syncDB(true);
+    showResult(data && data[0] && data[0].status === 'approved'
+      ? { title: 'Запись опубликована', text: `Она уже на доске ${type === 'shame' ? 'позора' : 'почёта'}.`, detail: name }
+      : { type: 'pending', title: 'Заявка отправлена', text: 'Модератор проверит её, и запись появится на доске.', detail: name });
+  });
+
+  // --- отзыв ---
+  let selectedRating = 0;
+  function openReviewModal(playerName) {
+    if (!currentUser()) return openAuth('login', 'Войдите, чтобы оставить отзыв');
+    if (guardBan()) return;
+    currentProfileName = playerName;
+    document.getElementById('reviewTargetName').textContent = playerName;
+    document.getElementById('reviewForm').reset();
+    selectedRating = 0;
+    updateStars();
+    openModal('reviewModal');
+  }
+  function updateStars() {
+    document.querySelectorAll('#starPicker span').forEach(s => {
+      s.classList.toggle('active', Number(s.dataset.star) <= selectedRating);
+    });
+  }
+  document.querySelectorAll('#starPicker span').forEach(s => {
+    s.addEventListener('click', () => { selectedRating = Number(s.dataset.star); updateStars(); });
+    s.addEventListener('mouseenter', () => {
+      const v = Number(s.dataset.star);
+      document.querySelectorAll('#starPicker span').forEach(sp => {
+        sp.classList.toggle('active', Number(sp.dataset.star) <= v);
+      });
+    });
+  });
+  document.getElementById('starPicker').addEventListener('mouseleave', updateStars);
+
+  document.getElementById('reviewForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!selectedRating) { showResult({ type: 'error', title: 'Поставьте оценку', text: 'Выберите от 1 до 5 звёзд, чтобы отправить отзыв.' }); return; }
+    const text = document.getElementById('reviewText').value.trim();
+    const me = currentUser();
+    if (!me) return openAuth('login');
+    if (!text) return;
+    const { data, error } = await sb.from('reviews').insert({ player_name: currentProfileName, rating: selectedRating, body: text, author_id: me.id, status: 'pending' }).select('status');
+    if (error) { showResult({ type: 'error', title: 'Отзыв не отправлен', text: error.message }); return; }
+    closeModal('reviewModal');
+    e.target.reset();
+    selectedRating = 0;
+    updateStars();
+    await syncDB(true);
+    showResult(data && data[0] && data[0].status === 'approved'
+      ? { title: 'Отзыв опубликован', text: 'Он уже виден в профиле игрока.', detail: currentProfileName }
+      : { type: 'pending', title: 'Отзыв отправлен', text: 'Модератор проверит его, и он появится в профиле игрока.', detail: currentProfileName });
+  });
+
+  // ===== ПЕРЕКЛЮЧЕНИЕ ВИДОВ =====
+  function switchView(view) {
+    if (!STAFF_PAGE && view === 'staff') view = 'boards';
+    if (STAFF_PAGE && (view === 'boards' || view === 'players')) view = 'staff';
+    if (view === 'staff' && !hasRole('moderator')) view = STAFF_PAGE ? 'none' : 'boards';
+    ['boards', 'players', 'profile', 'staff'].forEach(v => {
+      document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+    });
+    document.querySelectorAll('.tabs .tab-btn, .staffbar .staff-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view || (view === 'profile' && b.dataset.view === 'players'));
+    });
+    if (view === 'players') renderPlayers();
+    if (view === 'boards') renderBoards();
+    if (view === 'staff') renderStaff();
+  }
+
+  ['suggestModal', 'reviewModal', 'authModal', 'renameModal', 'settingsModal', 'appealModal', 'myTicketsModal', 'ticketModal', 'supportModal', 'supportNewModal', 'supportTicketModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if (e.target.id === id) closeModal(id);
+    });
+  });
+
+
+  // Отправка форм не зависит от нативного submit: в песочнице/встроенных просмотрщиках он блокируется.
+  ['authForm', 'suggestForm', 'reviewForm', 'renameForm', 'appealForm', 'supportForm'].forEach(id => {
+    const form = document.getElementById(id);
+    const btn = form.querySelector('.btn-submit');
+    const go = () => { if (form.reportValidity()) form.dispatchEvent(new Event('submit', { cancelable: true })); };
+    btn.type = 'button';
+    btn.addEventListener('click', go);
+    form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
+  });
+
+  renderAuth();
+  renderBoards();
+  renderPlayers();
+  renderStaffGate();
+  window.addEventListener('load', startBackend);
+</script>
+
+<script>
+/* Блёстки вместо контекстного меню на правую кнопку мыши. Это только эффект, а не защита:
+   код страницы всё равно открывается через F12 или Ctrl+U. В полях ввода обычное меню остаётся (вставка текста). */
+(function () {
+  if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var colors = ['var(--accent, #93a5f7)', '#f5b942', '#ff8fb8', '#7ee0c3'];
+  document.addEventListener('contextmenu', function (e) {
+    if (reduce.matches) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      var a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 34;
+      s.className = 'sparkle';
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      s.style.setProperty('--sz', (6 + Math.random() * 7) + 'px');
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = Math.round(Math.random() * 120) + 'ms';
+      document.body.appendChild(s);
+      setTimeout(function (el) { el.remove(); }, 950, s);
+    }
+  });
+})();
+</script>
+</body>
+</html>

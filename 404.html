@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404: страница не найдена — ShinriBoards</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  /* Тема из сайта: сохранённый выбор или настройка системы. */
+  (function () {
+    try {
+      var t = localStorage.getItem('sb_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef0f3; --panel: #f9fafb; --hover: #e3e6eb;
+    --line: #d5d9e0; --line-strong: #aab1bd;
+    --ink: #14171c; --ink-2: #3d4553; --ink-3: #586172;
+    --accent: #2f7f74; --accent-hover: #256b62; --on-accent: #ffffff;
+    --shame: #a14540;
+    --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  
+    --field: #ffffff;
+    --accent-tint: #d9ece8;
+    --honor: #7d6320;
+    --honor-tint: #f1e8d3;
+    --on-honor: #ffffff;
+    --shame-tint: #f1dedd;
+    --on-shame: #ffffff;
+    --shadow: 0 14px 40px rgba(20, 24, 40, 0.16);
+    --grid: rgba(0, 0, 0, 0.04);}
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0f13; --panel: #14171c; --hover: #1b2028;
+      --line: #242b35; --line-strong: #38414e;
+      --ink: #dde2e8; --ink-2: #aab3bf; --ink-3: #8590a0;
+      --accent: #58b0a2; --accent-hover: #74c6b8; --on-accent: #07201c;
+      --shame: #d0706c;
+    
+    --field: #0b0d10;
+    --accent-tint: #14292a;
+    --honor: #c9a24a;
+    --honor-tint: #261f10;
+    --on-honor: #1c1500;
+    --shame-tint: #2a1618;
+    --on-shame: #2a0707;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    --grid: rgba(255, 255, 255, 0.025);}
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d0f13; --panel: #14171c; --hover: #1b2028;
+    --line: #242b35; --line-strong: #38414e;
+    --ink: #dde2e8; --ink-2: #aab3bf; --ink-3: #8590a0;
+    --accent: #58b0a2; --accent-hover: #74c6b8; --on-accent: #07201c;
+    --shame: #d0706c;
+  
+    --field: #0b0d10;
+    --accent-tint: #14292a;
+    --honor: #c9a24a;
+    --honor-tint: #261f10;
+    --on-honor: #1c1500;
+    --shame-tint: #2a1618;
+    --on-shame: #2a0707;
+    --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    --grid: rgba(255, 255, 255, 0.025);}
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    padding: 24px; -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 100%; max-width: 460px; text-align: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 40px 28px 32px;
+  }
+  .code { font-size: 4.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--shame); }
+  h1 { font-size: 1.375rem; font-weight: 700; margin: 14px 0 8px; }
+  p { color: var(--ink-3); margin-bottom: 24px; }
+  .path { display: block; margin: -8px auto 24px; max-width: 100%; overflow-wrap: anywhere; font-size: 0.8125rem; color: var(--ink-3); }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--on-accent);
+    border: 1px solid var(--accent); border-radius: 6px; padding: 10px 22px;
+    font-weight: 600; text-decoration: none;
+  }
+  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .game-card {
+    width: 100%; max-width: 460px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 14px 10px; text-align: center;
+  }
+  #game { display: block; width: 100%; height: auto; aspect-ratio: 600 / 160; touch-action: manipulation; cursor: pointer; }
+  .game-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+  .game-tab {
+    background: transparent; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px;
+    padding: 6px 14px; font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+  }
+  .game-tab:hover { background: var(--hover); }
+  .game-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  #tetris { display: block; width: 100%; max-width: 300px; margin: 0 auto; height: auto; aspect-ratio: 300 / 400; touch-action: manipulation; cursor: pointer; }
+  .pad { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .pad button {
+    min-width: 46px; height: 46px; padding: 0 10px; font: inherit; font-size: 1.125rem; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; cursor: pointer; touch-action: manipulation;
+  }
+  .pad button:active { background: var(--hover); }
+  [hidden] { display: none !important; }
+  .game-hint { color: var(--ink-3); font-size: 0.8125rem; margin-top: 6px; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Блёстки при клике правой кнопкой (чисто декоративный эффект) */
+.sparkle{position:fixed;z-index:99999;pointer-events:none;width:var(--sz,6px);height:var(--sz,6px);
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  transform:translate(-50%,-50%) scale(0);opacity:0;animation:sparkle-fly .75s ease-out forwards}
+@keyframes sparkle-fly{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:1}
+  25%{transform:translate(calc(-50% + var(--dx)*.35),calc(-50% + var(--dy)*.35)) scale(1.4) rotate(60deg);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 14px)) scale(.2) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sparkle{display:none}}
+
+.lb-card { width: 100%; max-width: 760px; margin: 18px auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px; text-align: left; }
+.lb-card h2 { font-size: 1.0625rem; margin: 0 0 10px; }
+.lb-card h3 { font-size: 0.8125rem; font-weight: 600; margin: 0 0 6px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.lb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.lb-list { list-style: none; margin: 0; padding: 0; }
+.lb-row { display: grid; grid-template-columns: 1.8em 1fr auto; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; font-size: 0.9375rem; }
+.lb-row:nth-child(odd) { background: var(--hover); }
+.lb-row.me { outline: 1px solid var(--accent); }
+.lb-rank { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lb-row:nth-child(-n+3) .lb-rank { color: var(--honor); font-weight: 700; }
+.lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lb-check { display: inline-flex; align-items: center; justify-content: center; width: 1.05em; height: 1.05em; margin-left: 4px; border-radius: 50%; background: #1d9bf0; color: #fff; font-size: 0.65em; font-weight: 700; vertical-align: middle; }
+.lb-empty { color: var(--ink-3); font-size: 0.875rem; padding: 4px 6px; }
+.lb-note { color: var(--ink-3); font-size: 0.8125rem; margin: 12px 0 0; }
+.lb-note a { color: var(--accent); text-underline-offset: 3px; }
+@media (max-width: 560px) { .lb-cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="code" aria-hidden="true">404</div>
+    <h1>Страница не найдена</h1>
+    <p>Такой страницы на ShinriBoards нет. Возможно, ссылка устарела или в адресе опечатка.</p>
+    <span class="path" id="path"></span>
+    <a class="btn" href="/">На главную</a>
+  </main>
+  <section class="game-card" aria-label="Мини-игра">
+    <div class="game-tabs" role="group" aria-label="Выбор игры">
+      <button type="button" class="game-tab" id="tabDino" aria-pressed="true">Динозаврик</button>
+      <button type="button" class="game-tab" id="tabTetris" aria-pressed="false">Тетрис</button>
+    </div>
+    <div id="wrapDino">
+      <canvas id="game" width="600" height="160" role="img" aria-label="Мини-игра: бегущий динозаврик. Пробел или нажатие прыгает."></canvas>
+    </div>
+    <div id="wrapTetris" hidden>
+      <canvas id="tetris" width="300" height="400" role="img" aria-label="Мини-игра: тетрис"></canvas>
+      <div class="pad">
+        <button type="button" id="tLeft" aria-label="Влево">◀</button>
+        <button type="button" id="tRot" aria-label="Повернуть">⟳</button>
+        <button type="button" id="tRight" aria-label="Вправо">▶</button>
+        <button type="button" id="tDown" aria-label="Вниз">▼</button>
+        <button type="button" id="tDrop" aria-label="Бросить вниз">⤓</button>
+      </div>
+    </div>
+    <div class="game-hint" id="gameHint"></div>
+  </section>
+<section class="lb-card" aria-labelledby="lbTitle">
+  <h2 id="lbTitle">Лидеры</h2>
+  <div class="lb-cols">
+    <div><h3>Динозаврик</h3><ol class="lb-list" id="lb-dino"><li class="lb-empty">Загрузка…</li></ol></div>
+    <div><h3>Тетрис</h3><ol class="lb-list" id="lb-tetris"><li class="lb-empty">Загрузка…</li></ol></div>
+  </div>
+  <p class="lb-note" id="lbNote"></p>
+</section>
+  <script>
+    try { document.getElementById('path').textContent = new URLSearchParams(location.search).get('from') || location.pathname; } catch (e) {}
+  </script>
+
+  <script>
+  /* Мини-игра: динозаврик бежит и перепрыгивает кактусы. Рекорд хранится в браузере. */
+  (function () {
+    var cv = document.getElementById('game'), ctx = cv.getContext('2d');
+    var W = 600, H = 160, GROUND = 132, DX = 44, DW = 26, DH = 30;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var best = 0;
+    try { best = parseInt(localStorage.getItem('sb_404_best'), 10) || 0; } catch (e) {}
+
+    var state = 'idle', y, vy, speed, dist, obs, nextGap, last, t;
+    function reset() { y = 0; vy = 0; speed = 260; dist = 0; obs = []; nextGap = 320; t = 0; }
+    reset();
+
+    function jump() {
+      if (state === 'idle' || state === 'over') {
+        if (state === 'over') reset();
+        state = 'run'; last = performance.now(); requestAnimationFrame(loop);
+      }
+      if (y === 0) vy = 700;
+    }
+    var active = true;
+    document.addEventListener('keydown', function (e) {
+      if (!active || (e.target.closest && e.target.closest('a, button'))) return;
+      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
+    });
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+
+    function colors() {
+      var cs = getComputedStyle(document.documentElement);
+      function v(n) { return cs.getPropertyValue(n).trim(); }
+      return { ink: v('--ink'), mid: v('--ink-3'), bad: v('--shame'), line: v('--line-strong'), bg: v('--panel') };
+    }
+    function pad(n) { n = String(n); while (n.length < 5) n = '0' + n; return n; }
+
+    function step(dt) {
+      t += dt; speed = Math.min(620, speed + 7 * dt); dist += speed * dt;
+      vy -= 2300 * dt; y += vy * dt;
+      if (y <= 0) { y = 0; vy = 0; }
+      nextGap -= speed * dt;
+      if (nextGap <= 0) {
+        var w = 14 + Math.floor(Math.random() * 12), h = 26 + Math.floor(Math.random() * 20);
+        obs.push({ x: W + 10, w: w, h: h });
+        nextGap = 260 + Math.random() * 260 + speed * 0.25;
+      }
+      for (var i = obs.length - 1; i >= 0; i--) {
+        obs[i].x -= speed * dt;
+        if (obs[i].x + obs[i].w < -10) obs.splice(i, 1);
+      }
+      var top = GROUND - y - DH, m = 4;
+      for (var j = 0; j < obs.length; j++) {
+        var o = obs[j];
+        if (DX + DW - m > o.x && DX + m < o.x + o.w && top + DH - m > GROUND - o.h) { gameOver(); return; }
+      }
+    }
+    function gameOver() {
+      state = 'over';
+      var sc = Math.floor(dist / 10);
+      if (sc > best) { best = sc; try { localStorage.setItem('sb_404_best', String(best)); } catch (e) {} }
+if (window.sbScore) window.sbScore('dino', sc);
+      draw();
+    }
+
+    function draw() {
+      var c = colors(), sc = Math.floor(dist / 10);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.line; ctx.fillRect(0, GROUND, W, 2);
+      // кактусы
+      ctx.fillStyle = c.bad;
+      obs.forEach(function (o) {
+        ctx.fillRect(o.x, GROUND - o.h, o.w, o.h);
+        ctx.fillRect(o.x - 5, GROUND - o.h * 0.65, 5, 4);
+        ctx.fillRect(o.x - 5, GROUND - o.h * 0.65 - 8, 4, 8);
+        ctx.fillRect(o.x + o.w, GROUND - o.h * 0.5, 5, 4);
+        ctx.fillRect(o.x + o.w + 1, GROUND - o.h * 0.5 - 8, 4, 8);
+      });
+      // динозаврик
+      var top = GROUND - y - DH;
+      ctx.fillStyle = c.ink;
+      ctx.fillRect(DX, top + 8, DW - 6, 16);          // тело
+      ctx.fillRect(DX + 8, top, DW - 8, 12);           // голова
+      ctx.fillRect(DX - 6, top + 14, 8, 5);            // хвост
+      var leg = (y === 0 && state === 'run') ? Math.floor(t * 10) % 2 : 0;
+      ctx.fillRect(DX + 3, top + 24, 5, leg ? 6 : 3);
+      ctx.fillRect(DX + 12, top + 24, 5, leg ? 3 : 6);
+      ctx.fillStyle = c.bg; ctx.fillRect(DX + 19, top + 3, 3, 3); // глаз
+      // счёт и подсказки
+      ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = c.mid;
+      ctx.fillText('HI ' + pad(best) + '   ' + pad(sc), W - 10, 20);
+      ctx.textAlign = 'center';
+      if (state === 'idle') { ctx.fillStyle = c.ink; ctx.fillText('Нажмите пробел или коснитесь поля, чтобы начать', W / 2, 70); }
+      if (state === 'over') { ctx.fillStyle = c.ink; ctx.font = '700 16px system-ui, sans-serif'; ctx.fillText('Игра окончена', W / 2, 62); ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = c.mid; ctx.fillText('Пробел или касание: ещё раз', W / 2, 84); }
+    }
+    function loop(now) {
+      if (state !== 'run') return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      step(dt);
+      if (state === 'run') { draw(); requestAnimationFrame(loop); }
+    }
+    window.sbGames = window.sbGames || {};
+    window.sbGames.dino = { setActive: function (a) { active = a; if (!a) { state = 'idle'; reset(); } draw(); } };
+    draw();
+  })();
+  </script>
+  <script>
+  /* Тетрис: стрелки двигают и вращают, пробел бросает фигуру. Рекорд хранится в браузере. */
+  (function () {
+    var cv = document.getElementById('tetris'), ctx = cv.getContext('2d');
+    var COLS = 10, ROWS = 20, S = 20, W = 300, H = 400;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var COLORS = ['', '#4fc3f7', '#ffd54f', '#ba68c8', '#81c784', '#e57373', '#7986cb', '#ffb74d'];
+    var SHAPES = [null,
+      [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+      [[2,2],[2,2]],
+      [[0,3,0],[3,3,3],[0,0,0]],
+      [[0,4,4],[4,4,0],[0,0,0]],
+      [[5,5,0],[0,5,5],[0,0,0]],
+      [[6,0,0],[6,6,6],[0,0,0]],
+      [[0,0,7],[7,7,7],[0,0,0]]];
+    var best = 0;
+    try { best = parseInt(localStorage.getItem('sb_404_best_tetris'), 10) || 0; } catch (e) {}
+    var active = false, state = 'idle', board, cur, next, score, lines, level, acc, last, bag = [];
+
+    function newBoard() { var b = []; for (var r = 0; r < ROWS; r++) b.push(new Array(COLS).fill(0)); return b; }
+    function rnd() {
+      if (!bag.length) {
+        bag = [1, 2, 3, 4, 5, 6, 7];
+        for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+      }
+      return bag.pop();
+    }
+    function piece(id) {
+      var m = SHAPES[id].map(function (r) { return r.slice(); });
+      return { id: id, m: m, x: Math.floor((COLS - m[0].length) / 2), y: 0 };
+    }
+    function rotate(m) {
+      var n = m.length, r = [];
+      for (var i = 0; i < n; i++) { r.push([]); for (var j = 0; j < n; j++) r[i].push(m[n - 1 - j][i]); }
+      return r;
+    }
+    function collide(m, x, y) {
+      for (var i = 0; i < m.length; i++) for (var j = 0; j < m[i].length; j++) {
+        if (!m[i][j]) continue;
+        var nx = x + j, ny = y + i;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && board[ny][nx]) return true;
+      }
+      return false;
+    }
+    function reset() { board = newBoard(); bag = []; score = 0; lines = 0; level = 1; acc = 0; cur = piece(rnd()); next = rnd(); }
+    reset();
+
+    function lock() {
+      for (var i = 0; i < cur.m.length; i++) for (var j = 0; j < cur.m[i].length; j++) {
+        if (cur.m[i][j] && cur.y + i >= 0) board[cur.y + i][cur.x + j] = cur.m[i][j];
+      }
+      var n = 0;
+      for (var r = ROWS - 1; r >= 0; r--) {
+        if (board[r].every(function (c) { return c; })) { board.splice(r, 1); board.unshift(new Array(COLS).fill(0)); n++; r++; }
+      }
+      if (n) { score += [0, 100, 300, 500, 800][n] * level; lines += n; level = 1 + Math.floor(lines / 10); }
+      cur = piece(next); next = rnd();
+      if (collide(cur.m, cur.x, cur.y)) gameOver();
+    }
+    function gameOver() {
+      state = 'over';
+      if (score > best) { best = score; try { localStorage.setItem('sb_404_best_tetris', String(best)); } catch (e) {} }
+if (window.sbScore) window.sbScore('tetris', score);
+    }
+    function move(dx) { if (!collide(cur.m, cur.x + dx, cur.y)) cur.x += dx; }
+    function turn() {
+      var r = rotate(cur.m), kicks = [0, -1, 1, -2, 2];
+      for (var k = 0; k < kicks.length; k++) if (!collide(r, cur.x + kicks[k], cur.y)) { cur.m = r; cur.x += kicks[k]; return; }
+    }
+    function soft() { if (!collide(cur.m, cur.x, cur.y + 1)) { cur.y++; score++; } else lock(); }
+    function drop() { while (!collide(cur.m, cur.x, cur.y + 1)) { cur.y++; score += 2; } lock(); }
+    function start() { if (state !== 'run') { if (state === 'over') reset(); state = 'run'; last = performance.now(); requestAnimationFrame(loop); } }
+
+    function act(name) {
+      if (!active) return;
+      if (state !== 'run') { if (name === 'start') start(); draw(); return; }
+      if (name === 'left') move(-1); else if (name === 'right') move(1); else if (name === 'rot') turn();
+      else if (name === 'down') soft(); else if (name === 'drop') drop();
+      draw();
+    }
+    var KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'rot', KeyX: 'rot', ArrowDown: 'down', Space: 'drop' };
+    document.addEventListener('keydown', function (e) {
+      if (!active || !KEYS[e.code] || (e.target.closest && e.target.closest('a, button'))) return;
+      e.preventDefault();
+      act(state === 'run' ? KEYS[e.code] : (e.code === 'Space' ? 'start' : ''));
+    });
+    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); act('start'); });
+    [['tLeft', 'left'], ['tRight', 'right'], ['tRot', 'rot'], ['tDown', 'down'], ['tDrop', 'drop']].forEach(function (p) {
+      var b = document.getElementById(p[0]);
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); act(state === 'run' ? p[1] : 'start'); });
+    });
+
+    function loop(now) {
+      if (state !== 'run') return;
+      acc += Math.min(0.1, (now - last) / 1000); last = now;
+      var iv = Math.max(0.08, 0.8 - (level - 1) * 0.07);
+      while (acc >= iv && state === 'run') {
+        acc -= iv;
+        if (!collide(cur.m, cur.x, cur.y + 1)) cur.y++; else lock();
+      }
+      draw();
+      if (state === 'run') requestAnimationFrame(loop);
+    }
+    function colors() {
+      var cs = getComputedStyle(document.documentElement);
+      function v(n) { return cs.getPropertyValue(n).trim(); }
+      return { ink: v('--ink'), mid: v('--ink-3'), line: v('--line'), field: v('--bg') };
+    }
+    function drawShape(m, id, x0, y0, size) {
+      ctx.fillStyle = COLORS[id];
+      for (var i = 0; i < m.length; i++) for (var j = 0; j < m[i].length; j++) {
+        if (m[i][j]) ctx.fillRect(x0 + j * size + 1, y0 + i * size + 1, size - 2, size - 2);
+      }
+    }
+    function draw() {
+      var c = colors();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.field; ctx.fillRect(0, 0, COLS * S, ROWS * S);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+      for (var x = 1; x < COLS; x++) { ctx.beginPath(); ctx.moveTo(x * S + 0.5, 0); ctx.lineTo(x * S + 0.5, ROWS * S); ctx.stroke(); }
+      for (var y = 1; y < ROWS; y++) { ctx.beginPath(); ctx.moveTo(0, y * S + 0.5); ctx.lineTo(COLS * S, y * S + 0.5); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      for (var r = 0; r < ROWS; r++) for (var q = 0; q < COLS; q++) {
+        if (board[r][q]) { ctx.fillStyle = COLORS[board[r][q]]; ctx.fillRect(q * S + 1, r * S + 1, S - 2, S - 2); }
+      }
+      if (state !== 'idle' || active) drawShape(cur.m, cur.id, cur.x * S, cur.y * S, S);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 2; ctx.strokeRect(1, 1, COLS * S - 2, ROWS * S - 2);
+      // боковая панель
+      var px = COLS * S + 12;
+      ctx.textAlign = 'left';
+      [['СЧЁТ', score], ['РЕКОРД', Math.max(best, score)], ['УРОВЕНЬ', level], ['ЛИНИИ', lines]].forEach(function (it, i) {
+        ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = c.mid; ctx.fillText(it[0], px, 22 + i * 46);
+        ctx.font = '700 16px system-ui, sans-serif'; ctx.fillStyle = c.ink; ctx.fillText(String(it[1]), px, 42 + i * 46);
+      });
+      ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = c.mid; ctx.fillText('ДАЛЕЕ', px, 214);
+      drawShape(SHAPES[next], next, px, 224, 14);
+      if (state !== 'run') {
+        ctx.fillStyle = c.field; ctx.globalAlpha = 0.82; ctx.fillRect(0, 150, COLS * S, 90); ctx.globalAlpha = 1;
+        ctx.textAlign = 'center'; ctx.fillStyle = c.ink; ctx.font = '700 15px system-ui, sans-serif';
+        ctx.fillText(state === 'over' ? 'Игра окончена' : 'Тетрис', COLS * S / 2, 184);
+        ctx.font = '600 12px system-ui, sans-serif'; ctx.fillStyle = c.mid;
+        ctx.fillText('Пробел или касание: ' + (state === 'over' ? 'ещё раз' : 'старт'), COLS * S / 2, 208);
+      }
+    }
+    window.sbGames = window.sbGames || {};
+    window.sbGames.tetris = { setActive: function (a) { active = a; if (!a) { state = 'idle'; reset(); } draw(); } };
+    draw();
+  })();
+  </script>
+  <script>
+  /* Выбор игры: запоминается в браузере */
+  (function () {
+    var G = window.sbGames, cur = 'dino';
+    try { if (localStorage.getItem('sb_404_game') === 'tetris') cur = 'tetris'; } catch (e) {}
+    var HINT = {
+      dino: 'Пробел, стрелка вверх или нажатие по полю: прыжок',
+      tetris: 'Стрелки: двигать и вращать, пробел: бросить вниз. На телефоне кнопки под полем'
+    };
+    function show(g) {
+      cur = g;
+      document.getElementById('wrapDino').hidden = g !== 'dino';
+      document.getElementById('wrapTetris').hidden = g !== 'tetris';
+      document.getElementById('tabDino').setAttribute('aria-pressed', String(g === 'dino'));
+      document.getElementById('tabTetris').setAttribute('aria-pressed', String(g === 'tetris'));
+      document.getElementById('gameHint').textContent = HINT[g];
+      G.dino.setActive(g === 'dino');
+      G.tetris.setActive(g === 'tetris');
+      try { localStorage.setItem('sb_404_game', g); } catch (e) {}
+    }
+    document.getElementById('tabDino').addEventListener('click', function () { show('dino'); this.blur(); });
+    document.getElementById('tabTetris').addEventListener('click', function () { show('tetris'); this.blur(); });
+    show(cur);
+  })();
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.104.0/dist/umd/supabase.js"></script>
+<script>
+/* Таблица лидеров: читают все, а результат записывается только у вошедших (функция submit_score в базе). */
+(function () {
+  var URL = 'https://irbmjuzqghdefkcowohg.supabase.co', KEY = 'sb_publishable_I404Z_E7BVaZdWLMWfTLvw_fqrjQS7M';
+  var GAMES = [['dino', 'Динозаврик'], ['tetris', 'Тетрис']], sb = null, me = null, busy = false;
+  try { if (window.supabase) sb = window.supabase.createClient(URL, KEY, { auth: { detectSessionInUrl: false } }); } catch (e) {}
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmt(n) { return Number(n).toLocaleString('ru-RU'); }
+  function renderList(game, rows) {
+    var ol = document.getElementById('lb-' + game); ol.textContent = '';
+    if (!rows.length) { ol.appendChild(el('li', 'lb-empty', 'Пока никого. Станьте первым!')); return; }
+    rows.forEach(function (r) {
+      var li = el('li', 'lb-row' + (me && me.username === r.username ? ' me' : ''));
+      var nm = el('span', 'lb-name', r.username);
+      if (r.verified) nm.appendChild(el('span', 'lb-check', '\u2713'));
+      li.appendChild(el('span', 'lb-rank', String(r.rank))); li.appendChild(nm); li.appendChild(el('span', 'lb-score', fmt(r.score)));
+      ol.appendChild(li);
+    });
+  }
+  function renderNote() {
+    var n = document.getElementById('lbNote'); n.textContent = '';
+    if (!sb) { n.textContent = 'Таблица недоступна: не удалось загрузить библиотеку.'; return; }
+    if (!me) {
+      n.appendChild(document.createTextNode('Чтобы ваш результат попал в таблицу, нужно войти в аккаунт. '));
+      var a = el('a', null, 'Войти на сайте'); a.href = '/'; n.appendChild(a); n.appendChild(document.createTextNode('. Играть можно и без входа.'));
+      return;
+    }
+    var parts = GAMES.map(function (g) { var s = me[g[0]]; return g[1] + ': ' + (s ? fmt(s.score) + ' (место ' + s.rank + ')' : 'пока нет'); });
+    n.textContent = 'Вы вошли как ' + me.username + '. Ваши рекорды: ' + parts.join(', ') + '. В таблицу попадают результаты, набранные, пока вы вошли.';
+  }
+  async function loadMe() {
+    me = null;
+    try {
+      var s = await sb.auth.getSession();
+      if (s.data && s.data.session) { var r = await sb.rpc('my_game_scores'); if (!r.error && r.data) me = r.data; }
+    } catch (e) {}
+  }
+  async function loadBoards() {
+    for (var i = 0; i < GAMES.length; i++) {
+      var r = await sb.rpc('get_leaderboard', { p_game: GAMES[i][0], p_limit: 10 });
+      if (r.error) { var ol = document.getElementById('lb-' + GAMES[i][0]); ol.textContent = ''; ol.appendChild(el('li', 'lb-empty', 'Таблица пока недоступна')); }
+      else renderList(GAMES[i][0], r.data || []);
+    }
+  }
+  async function refresh() { if (!sb) { renderNote(); return; } await loadMe(); await loadBoards(); renderNote(); }
+  window.sbScore = async function (game, score) {
+    if (!sb || !me || busy || !(score > 0)) return;
+    var mine = me[game]; if (mine && score <= mine.score) return;
+    busy = true;
+    try { var r = await sb.rpc('submit_score', { p_game: game, p_score: Math.floor(score) }); if (!r.error) await refresh(); } catch (e) {}
+    busy = false;
+  };
+  refresh();
+})();
+</script>
+<script>
+/* Блёстки вместо контекстного меню на правую кнопку мыши. Это только эффект, а не защита:
+   код страницы всё равно открывается через F12 или Ctrl+U. В полях ввода обычное меню остаётся (вставка текста). */
+(function () {
+  if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var colors = ['var(--accent, #93a5f7)', '#f5b942', '#ff8fb8', '#7ee0c3'];
+  document.addEventListener('contextmenu', function (e) {
+    if (reduce.matches) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      var a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 34;
+      s.className = 'sparkle';
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      s.style.setProperty('--sz', (6 + Math.random() * 7) + 'px');
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = Math.round(Math.random() * 120) + 'ms';
+      document.body.appendChild(s);
+      setTimeout(function (el) { el.remove(); }, 950, s);
+    }
+  });
+})();
+</script>
+</body>
+</html>
